@@ -1,0 +1,558 @@
+/**
+ * HỆ THỐNG KIỂM TRA ĐÁNH GIÁ NHÂN SỰ - BACKEND V3.0
+ * Hỗ trợ: CRUD bài tập huấn, Tên & SĐT Giám khảo, Điểm buộc lạt ngang cấp
+ */
+
+const DATA_SPREADSHEET_ID = "1xSt_a9coy3R4asLEUaDMsmdYsRJyGcKnGzIw6eKDtOs";
+const DATA_SHEET_NAME = "Data";
+const DATA_SHEET_GID = 1277995646;
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("⚙️ Hệ Thống Thi")
+    .addItem("Khởi tạo / Cập nhật cấu trúc Sheet", "setupDatabase")
+    .addToUi();
+}
+
+function setupDatabase() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const schema = [
+    {
+      name: "CauHinh",
+      headers: ["ThamSo", "GiaTri", "MoTa"],
+      defaultData: [
+        ["admin_pin_exit", "8888", "Mật khẩu quản trị để thoát tài khoản trên thiết bị (Ô B2)"],
+        ["diem_ly_thuyet_dat", 80, "Mức điểm tối thiểu để mở khóa phần thi thực hành (Ô B3)"],
+        ["diem_ly_thuyet_toi_da", 100, "Tổng điểm tối đa lý thuyết để xét thưởng +1 thực hành (Ô B4)"],
+        ["giam_khao_pin", "6868", "Mã truy cập chức năng Giám khảo chấm điểm (Ô B5)"]
+      ]
+    },
+    {
+      name: "TapHuan",
+      headers: ["Id", "TieuDe", "LinkUrl", "MoTa"],
+      defaultData: [
+        ["L1", "Bài 1: Văn hóa tác phong và đồng phục chuẩn", "https://youtube.com", "Tài liệu và hình ảnh quy chuẩn tác phong"],
+        ["L2", "Bài 2: Kỹ thuật xếp lá dong và gập mép khuôn vuông", "https://youtube.com", "Video kỹ thuật xếp lá và căn ke góc vuông"],
+        ["L3", "Bài 3: Quy cách định lượng nếp, nhân đỗ thịt", "https://youtube.com", "Định lượng nếp, nhân chuẩn vị truyền thống"],
+        ["L4", "Bài 4: Thao tác buộc lạt và thuyết minh trải nghiệm", "https://youtube.com", "Hướng dẫn buộc lạt chữ thập và kỹ năng giao tiếp"]
+      ]
+    },
+    {
+      name: "PhanQuyen",
+      headers: ["MaNhanSu", "HoTen", "SoDienThoai", "VaiTro"],
+      defaultData: [
+        ["ADMIN01", "Quản Trị Viên 1", "0988888888", "QuanTri"],
+        ["GK01", "Giám Khảo 1", "0977777777", "GiamKhao"],
+        ["CTV001", "Nguyễn Văn A", "0912345678", "CTV"]
+      ]
+    },
+    {
+      name: "CauHoi",
+      headers: ["Id", "CauHoi", "HinhAnhUrl", "DapAnA", "DapAnB", "DapAnC", "DapAnD", "DapAnDung", "Diem", "TrangThai"],
+      defaultData: [
+        ["Q1", "Quy cách xếp lá dong chuẩn cho bánh chưng vuông gồm mấy lá?", "", "2 lá", "4 lá", "6 lá", "8 lá", "B", 20, "Active"],
+        ["Q2", "Thao tác gập mép lá góc vuông cần chú ý điều gì nhất?", "", "Gấp chéo 45 độ sát đáy khuôn", "Gấp ngửa mặt lá ra ngoài", "Cắt bỏ toàn bộ sống lá", "Không cần miết góc", "A", 20, "Active"],
+        ["Q3", "Quy chuẩn đổ nếp và nhân đỗ thịt theo thứ tự nào?", "", "Đỗ - Nếp - Thịt - Nếp", "Nếp - Thịt - Đỗ - Nếp", "Nếp - Đỗ - Thịt - Đỗ - Nếp", "Thịt - Đỗ - Nếp - Nếp", "C", 20, "Active"],
+        ["Q4", "Bánh chưng sau khi gói xong phải đạt tiêu chuẩn nào?", "", "Vuông thành sắc cạnh, chặt tay", "Mềm nhão để dễ luộc", "Buộc lạt lỏng để nếp nở", "Lá gói rách mép", "A", 20, "Active"],
+        ["Q5", "Thời gian luộc bánh chưng đạt tiêu chuẩn thường kéo dài bao lâu?", "", "2 - 3 tiếng", "8 - 10 tiếng", "15 - 20 tiếng", "24 tiếng", "B", 20, "Active"]
+      ]
+    },
+    {
+      name: "LichThucHanh",
+      headers: ["SlotId", "Ngay", "CaGio", "DiaDiem", "SoLuongToiDa", "DaDangKy"],
+      defaultData: [
+        ["SLOT_01", "2026-12-05", "08:30 - 10:00", "Khu trải nghiệm A", 15, 0],
+        ["SLOT_02", "2026-12-05", "10:15 - 11:45", "Khu trải nghiệm A", 15, 0],
+        ["SLOT_03", "2026-12-06", "14:00 - 15:30", "Khu trải nghiệm B", 20, 0]
+      ]
+    },
+    {
+      name: "KetQuaLyThuyet",
+      headers: ["MaCTV", "HoTen", "TongDiem", "SoCauSai", "DatChuan", "DiemToiDa", "SlotThucHanh", "ThoiGianNop"],
+      defaultData: []
+    },
+    {
+      name: "KetQuaThucHanh",
+      headers: ["MaCTV", "MaGiamKhao", "TenGiamKhao", "SdtGiamKhao", "NgoaiHinh", "TacPhong", "GoiBanh", "BuocLat", "ThuyetMinh", "ThuongLT", "TongDiem", "ThoiGianCham"],
+      defaultData: []
+    }
+  ];
+
+  schema.forEach(table => {
+    let sheet = ss.getSheetByName(table.name);
+    if (!sheet) sheet = ss.insertSheet(table.name);
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(table.headers);
+      if (table.defaultData && table.defaultData.length > 0) {
+        sheet.getRange(2, 1, table.defaultData.length, table.defaultData[0].length).setValues(table.defaultData);
+      }
+    } else {
+      sheet.getRange(1, 1, 1, table.headers.length).setValues([table.headers]);
+    }
+
+    const headerRange = sheet.getRange(1, 1, 1, table.headers.length);
+    headerRange.setBackground("#1e3a8a").setFontColor("#ffffff").setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center");
+    sheet.setRowHeight(1, 36);
+    sheet.setFrozenRows(1);
+  });
+
+  const defaultSheet = ss.getSheetByName("Sheet1") || ss.getSheetByName("Trang tính 1");
+  if (defaultSheet && ss.getSheets().length > 1) {
+    try { ss.deleteSheet(defaultSheet); } catch (e) {}
+  }
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "ping";
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  try {
+    switch (action) {
+      case "ping":
+        return jsonResponse({ success: true, message: "Hệ thống thi đánh giá đã sẵn sàng" });
+      case "lookupByPhone":
+        return jsonResponse(handleLookupByPhone(e.parameter.phone));
+      case "verifyUser":
+        return jsonResponse(handleVerifyUser(ss, e.parameter.maCTV, e.parameter.hoTen, e.parameter.sdt));
+      case "verifyExaminerPin":
+        return jsonResponse(handleVerifyExaminerPin(ss, e.parameter.pin));
+      case "getInitData":
+        return jsonResponse(loadInitData(ss, e.parameter.maNhanSu));
+      case "getCandidateInfo":
+        return jsonResponse(loadCandidateInfo(ss, e.parameter.maCTV));
+      case "checkMyResult":
+        return jsonResponse(loadCandidateResult(ss, e.parameter.maCTV));
+      default:
+        return jsonResponse({ success: false, message: "Action GET không hỗ trợ: " + action });
+    }
+  } catch (err) {
+    return jsonResponse({ success: false, message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(30000);
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    switch (data.action) {
+      case "verifyUser":
+        return jsonResponse(handleVerifyUser(ss, data.maCTV, data.hoTen, data.sdt));
+      case "verifySwitchAccount":
+      case "verifyAdmin":
+        return jsonResponse(handleVerifyAdminPassword(ss, data.password));
+      case "verifyExaminerPin":
+        return jsonResponse(handleVerifyExaminerPin(ss, data.pin));
+      case "saveTrainingLesson":
+        return jsonResponse(handleSaveTrainingLesson(ss, data.payload));
+      case "deleteTrainingLesson":
+        return jsonResponse(handleDeleteTrainingLesson(ss, data.payload));
+      case "submitTheory":
+        return jsonResponse(saveTheoryResult(ss, data.payload));
+      case "registerSlot":
+        return jsonResponse(saveSlotRegistration(ss, data.payload));
+      case "submitPracticeScore":
+        return jsonResponse(savePracticeScore(ss, data.payload));
+      default:
+        return jsonResponse({ success: false, message: "Action POST không hỗ trợ: " + data.action });
+    }
+  } catch (err) {
+    return jsonResponse({ success: false, message: err.message || err.toString() });
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// 1. Thêm / Sửa bài tập huấn online
+function handleSaveTrainingLesson(ss, payload) {
+  let sheet = ss.getSheetByName("TapHuan");
+  if (!sheet) sheet = ss.insertSheet("TapHuan");
+
+  const rows = sheet.getDataRange().getValues();
+  let updated = false;
+
+  if (payload.id) {
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).toUpperCase() === String(payload.id).toUpperCase()) {
+        sheet.getRange(i + 1, 2).setValue(payload.tieuDe);
+        sheet.getRange(i + 1, 3).setValue(payload.linkUrl);
+        sheet.getRange(i + 1, 4).setValue(payload.moTa || "");
+        updated = true;
+        break;
+      }
+    }
+  }
+
+  if (!updated) {
+    const newId = payload.id || ("L" + (rows.length > 1 ? rows.length : 1));
+    sheet.appendRow([newId, payload.tieuDe, payload.linkUrl, payload.moTa || ""]);
+  }
+
+  return { success: true, message: updated ? "Cập nhật bài học thành công!" : "Thêm bài học mới thành công!" };
+}
+
+// 2. Xóa bài tập huấn online
+function handleDeleteTrainingLesson(ss, payload) {
+  const sheet = ss.getSheetByName("TapHuan");
+  if (!sheet) return { success: false, message: "Chưa có sheet TapHuan!" };
+
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).toUpperCase() === String(payload.id).toUpperCase()) {
+      sheet.deleteRow(i + 1);
+      return { success: true, message: "Đã xóa bài học khỏi hệ thống!" };
+    }
+  }
+  return { success: false, message: "Không tìm thấy bài học cần xóa!" };
+}
+
+// 3. Xác thực mã Giám khảo tại ô B5 sheet CauHinh
+function handleVerifyExaminerPin(ss, pin) {
+  let validPin = "6868";
+  try {
+    const ws = ss.getSheetByName("CauHinh");
+    if (ws) {
+      validPin = String(ws.getRange("B5").getValue() || "6868").trim();
+    }
+  } catch (e) {}
+
+  const isMatch = String(pin || "").trim() === validPin;
+  return {
+    success: isMatch,
+    message: isMatch ? "Xác thực thành công!" : "Mã Giám khảo không chính xác!"
+  };
+}
+
+function handleLookupByPhone(phone) {
+  if (!phone) return { success: false, message: "Chưa nhập số điện thoại!" };
+  const cleanInput = String(phone).replace(/\D/g, "");
+
+  try {
+    const ssData = SpreadsheetApp.openById(DATA_SPREADSHEET_ID);
+    let ws = ssData.getSheetByName(DATA_SHEET_NAME);
+    if (!ws) {
+      for (let s of ssData.getSheets()) {
+        if (s.getSheetId() === DATA_SHEET_GID) { ws = s; break; }
+      }
+    }
+    if (!ws) ws = ssData.getSheetByName("Câu trả lời biểu mẫu 1") || ssData.getSheets()[0];
+
+    const data = ws.getDataRange().getValues();
+    for (let i = data.length - 1; i >= 1; i--) {
+      const cellPhone = String(data[i][2] || "").replace(/\D/g, "");
+      if (cellPhone.length >= 9 && (cellPhone === cleanInput || cleanInput.endsWith(cellPhone) || cellPhone.endsWith(cleanInput))) {
+        return {
+          success: true,
+          user: {
+            hoTen: String(data[i][0] || data[i][3] || "").trim(),
+            maCTV: String(data[i][1] || "").trim(),
+            sdt: phone
+          }
+        };
+      }
+    }
+  } catch (err) {
+    return { success: false, message: "Lỗi kết nối Data: " + err.message };
+  }
+
+  return { success: false, message: "Không tìm thấy số điện thoại trong Data gốc!" };
+}
+
+function handleVerifyUser(ss, maCTV, hoTen, sdt) {
+  const targetMa = String(maCTV || "").trim().toUpperCase();
+
+  if (targetMa === "888" || targetMa === "ADMIN01") {
+    return {
+      success: true,
+      bypass: true,
+      user: { id: targetMa, maCTV: targetMa, name: hoTen || "Quản trị viên", hoTen: hoTen || "Quản trị viên", sdt: sdt || "0988888888", role: "QuanTri" }
+    };
+  }
+
+  let role = "CTV";
+  let resolvedName = hoTen;
+  let resolvedPhone = sdt;
+
+  const userSheet = ss.getSheetByName("PhanQuyen");
+  if (userSheet && userSheet.getLastRow() > 1) {
+    const userData = userSheet.getDataRange().getValues();
+    for (let i = 1; i < userData.length; i++) {
+      if (String(userData[i][0]).trim().toUpperCase() === targetMa) {
+        if (userData[i][1]) resolvedName = userData[i][1];
+        if (userData[i][2]) resolvedPhone = String(userData[i][2]);
+        role = userData[i][3] || "CTV";
+        break;
+      }
+    }
+  }
+
+  return {
+    success: true,
+    user: { id: targetMa, maCTV: targetMa, name: resolvedName, hoTen: resolvedName, sdt: resolvedPhone, role: role }
+  };
+}
+
+function handleVerifyAdminPassword(ss, password) {
+  let adminPin = "8888";
+  const configSheet = ss.getSheetByName("CauHinh");
+  if (configSheet && configSheet.getLastRow() > 1) {
+    const configRows = configSheet.getDataRange().getValues();
+    for (let i = 1; i < configRows.length; i++) {
+      if (configRows[i][0] === "admin_pin_exit") {
+        adminPin = String(configRows[i][1]).trim();
+        break;
+      }
+    }
+  }
+
+  const isMatch = String(password).trim() === adminPin;
+  return { success: isMatch, message: isMatch ? "Thành công" : "Mật khẩu Quản trị không chính xác!" };
+}
+
+function loadInitData(ss, maNhanSu) {
+  const config = {
+    admin_pin_exit: "8888",
+    diem_ly_thuyet_dat: 80,
+    diem_ly_thuyet_toi_da: 100,
+    giam_khao_pin: "6868"
+  };
+
+  const configSheet = ss.getSheetByName("CauHinh");
+  if (configSheet && configSheet.getLastRow() > 1) {
+    const configRows = configSheet.getDataRange().getValues();
+    for (let i = 1; i < configRows.length; i++) {
+      config[configRows[i][0]] = configRows[i][1];
+    }
+    // 1. Đọc trực tiếp điểm chuẩn tại ô B3
+    try {
+      const passB3 = configSheet.getRange("B3").getValue();
+      if (passB3 !== "" && passB3 !== null && !isNaN(Number(passB3))) {
+        config.diem_ly_thuyet_dat = Number(passB3);
+      }
+    } catch (e) {}
+
+    // 2. Đọc trực tiếp mã Giám khảo tại ô B5
+    try {
+      const pinB5 = configSheet.getRange("B5").getValue();
+      if (pinB5) config.giam_khao_pin = String(pinB5).trim();
+    } catch (e) {}
+  }
+
+  const trainingLessons = [];
+  const trainSheet = ss.getSheetByName("TapHuan");
+  if (trainSheet && trainSheet.getLastRow() > 1) {
+    const tRows = trainSheet.getDataRange().getValues();
+    for (let i = 1; i < tRows.length; i++) {
+      trainingLessons.push({
+        id: String(tRows[i][0]),
+        tieuDe: String(tRows[i][1]),
+        linkUrl: String(tRows[i][2] || ""),
+        moTa: String(tRows[i][3] || "")
+      });
+    }
+  }
+
+  const questions = [];
+  const qSheet = ss.getSheetByName("CauHoi");
+  if (qSheet && qSheet.getLastRow() > 1) {
+    const qRows = qSheet.getDataRange().getValues();
+    for (let i = 1; i < qRows.length; i++) {
+      if (qRows[i][9] === "Active") {
+        questions.push({
+          id: String(qRows[i][0]),
+          question: String(qRows[i][1]),
+          imgUrl: String(qRows[i][2] || ""),
+          a: String(qRows[i][3]),
+          b: String(qRows[i][4]),
+          c: String(qRows[i][5]),
+          d: String(qRows[i][6]),
+          correct: String(qRows[i][7]).trim().toUpperCase(),
+          points: Number(qRows[i][8]) || 10
+        });
+      }
+    }
+  }
+
+  const slots = [];
+  const slotSheet = ss.getSheetByName("LichThucHanh");
+  if (slotSheet && slotSheet.getLastRow() > 1) {
+    const slotRows = slotSheet.getDataRange().getValues();
+    for (let i = 1; i < slotRows.length; i++) {
+      slots.push({
+        slotId: String(slotRows[i][0]),
+        date: slotRows[i][1] instanceof Date ? Utilities.formatDate(slotRows[i][1], Session.getScriptTimeZone(), "yyyy-MM-dd") : String(slotRows[i][1]),
+        shift: String(slotRows[i][2]),
+        location: String(slotRows[i][3]),
+        maxSlot: Number(slotRows[i][4]) || 0,
+        booked: Number(slotRows[i][5]) || 0
+      });
+    }
+  }
+
+  let theoryRecord = null;
+  const ltSheet = ss.getSheetByName("KetQuaLyThuyet");
+  if (ltSheet && ltSheet.getLastRow() > 1) {
+    const ltRows = ltSheet.getDataRange().getValues();
+    for (let i = 1; i < ltRows.length; i++) {
+      if (String(ltRows[i][0]).toUpperCase() === String(maNhanSu).toUpperCase()) {
+        theoryRecord = {
+          totalScore: Number(ltRows[i][2]) || 0,
+          wrongCount: Number(ltRows[i][3]) || 0,
+          passed: Boolean(ltRows[i][4]),
+          isMaxScore: Boolean(ltRows[i][5]),
+          slotId: ltRows[i][6] || ""
+        };
+        break;
+      }
+    }
+  }
+
+  return { success: true, config, trainingLessons, questions, slots, theoryRecord };
+}
+
+function saveTheoryResult(ss, payload) {
+  let sheet = ss.getSheetByName("KetQuaLyThuyet");
+  if (!sheet) sheet = ss.insertSheet("KetQuaLyThuyet");
+
+  const rows = sheet.getDataRange().getValues();
+  let foundIndex = -1;
+
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).toUpperCase() === String(payload.maCTV).toUpperCase()) {
+      foundIndex = i + 1;
+      break;
+    }
+  }
+
+  const rowData = [
+    payload.maCTV, payload.hoTen, payload.tongDiem, payload.soCauSai,
+    payload.datChuan, payload.diemToiDa, "",
+    Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "HH:mm dd/MM/yyyy")
+  ];
+
+  if (foundIndex > 0) {
+    sheet.getRange(foundIndex, 1, 1, rowData.length).setValues([rowData]);
+  } else {
+    sheet.appendRow(rowData);
+  }
+  return { success: true };
+}
+
+function saveSlotRegistration(ss, payload) {
+  const ltSheet = ss.getSheetByName("KetQuaLyThuyet");
+  if (ltSheet && ltSheet.getLastRow() > 1) {
+    const ltRows = ltSheet.getDataRange().getValues();
+    for (let i = 1; i < ltRows.length; i++) {
+      if (String(ltRows[i][0]).toUpperCase() === String(payload.maCTV).toUpperCase()) {
+        ltSheet.getRange(i + 1, 7).setValue(payload.slotId);
+        break;
+      }
+    }
+  }
+
+  const slotSheet = ss.getSheetByName("LichThucHanh");
+  if (slotSheet && slotSheet.getLastRow() > 1) {
+    const slotRows = slotSheet.getDataRange().getValues();
+    for (let i = 1; i < slotRows.length; i++) {
+      if (String(slotRows[i][0]) === String(payload.slotId)) {
+        const current = Number(slotRows[i][5]) || 0;
+        slotSheet.getRange(i + 1, 6).setValue(current + 1);
+        break;
+      }
+    }
+  }
+  return { success: true };
+}
+
+function loadCandidateInfo(ss, maCTV) {
+  const ltSheet = ss.getSheetByName("KetQuaLyThuyet");
+  if (ltSheet && ltSheet.getLastRow() > 1) {
+    const ltRows = ltSheet.getDataRange().getValues();
+    for (let i = 1; i < ltRows.length; i++) {
+      if (String(ltRows[i][0]).trim().toUpperCase() === String(maCTV).trim().toUpperCase()) {
+        return {
+          found: true,
+          maCTV: ltRows[i][0],
+          hoTen: ltRows[i][1],
+          datChuan: ltRows[i][4],
+          diemToiDa: ltRows[i][5]
+        };
+      }
+    }
+  }
+  return { found: false, message: "Không tìm thấy hồ sơ lý thuyết của thí sinh này!" };
+}
+
+// Lưu điểm thực hành: Bao gồm Tên & SĐT Giám khảo, Buộc lạt (0, 1, 2)
+function savePracticeScore(ss, payload) {
+  let sheet = ss.getSheetByName("KetQuaThucHanh");
+  if (!sheet) sheet = ss.insertSheet("KetQuaThucHanh");
+
+  const rows = sheet.getDataRange().getValues();
+  let targetRow = -1;
+
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).toUpperCase() === String(payload.maCTV).toUpperCase()) {
+      targetRow = i + 1;
+      break;
+    }
+  }
+
+  const nowFormatted = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "HH:mm dd/MM/yyyy");
+  const rowData = [
+    payload.maCTV,
+    payload.maGiamKhao || "",
+    payload.tenGiamKhao || "",
+    payload.sdtGiamKhao || "",
+    payload.ngoaiHinh,
+    payload.tacPhong,
+    payload.goiBanh,
+    payload.buocLat,
+    payload.thuyetMinh,
+    payload.thuongLT,
+    payload.tongDiem,
+    nowFormatted
+  ];
+
+  if (targetRow > 0) {
+    sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);
+  } else {
+    sheet.appendRow(rowData);
+  }
+  return { success: true, tongDiem: payload.tongDiem };
+}
+
+function loadCandidateResult(ss, maCTV) {
+  const sheet = ss.getSheetByName("KetQuaThucHanh");
+  if (sheet && sheet.getLastRow() > 1) {
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).toUpperCase() === String(maCTV).toUpperCase()) {
+        return {
+          hasScore: true,
+          score: {
+            maGiamKhao: rows[i][1] || "",
+            tenGiamKhao: rows[i][2] || "Giám khảo chuyên môn",
+            sdtGiamKhao: rows[i][3] || "Chưa cập nhật",
+            ngoaiHinh: rows[i][4],
+            tacPhong: rows[i][5],
+            goiBanh: rows[i][6],
+            buocLat: rows[i][7],
+            thuyetMinh: rows[i][8],
+            thuongLT: rows[i][9],
+            tongDiem: rows[i][10],
+            time: rows[i][11] || ""
+          }
+        };
+      }
+    }
+  }
+  return { hasScore: false };
+}
