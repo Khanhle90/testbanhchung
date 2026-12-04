@@ -47,12 +47,12 @@
         <span id="headerUserName" class="text-xs sm:text-sm font-semibold text-slate-800 truncate max-w-[120px] sm:max-w-[160px]">Chưa đăng nhập</span>
       </div>
 
-      <!-- Icon Quyển lịch: Quản lý Lịch thực hành (Mã 1111) -->
+      <!-- Icon Quyển lịch: Quản lý Lịch thực hành (Admin - Bắt buộc Đăng nhập Đầy đủ) -->
       <button type="button" onclick="openCalendarAuthModal()" title="Bố trí & Quản lý Lịch thực hành (Admin)" class="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition">
         <i class="ph ph-calendar text-lg sm:text-xl font-bold"></i>
       </button>
 
-      <!-- Icon Kính lúp: Giám khảo chấm điểm (Mã 6868) -->
+      <!-- Icon Kính lúp: Giám khảo chấm điểm (Mã 6868 - Bắt buộc Đăng nhập Đầy đủ) -->
       <button type="button" onclick="openExaminerAuthModal()" title="Khu vực Giám khảo chấm điểm" class="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition">
         <i class="ph ph-magnifying-glass text-lg sm:text-xl font-bold"></i>
       </button>
@@ -68,7 +68,7 @@
   <!-- ================= NỘI DUNG CHÍNH ================= -->
   <main class="flex-grow p-3 max-w-md mx-auto w-full">
 
-    <!-- 0. MÀN HÌNH DASHBOARD TRUNG TÂM -->
+    <!-- 0. DASHBOARD TRUNG TÂM -->
     <section id="dashboardScreen" class="space-y-3.5">
       <div class="bg-gradient-to-r from-indigo-700 to-indigo-800 rounded-3xl p-4 text-white shadow-sm flex items-center justify-between">
         <div>
@@ -250,113 +250,199 @@
           <div id="waitScoreBox" class="flex items-center justify-center gap-2 text-xs text-amber-600 font-bold">
             <i class="ph ph-spinner animate-spin text-base"></i> Đang chờ giám khảo chấm điểm...
           </div>
+
+          <!-- CỤM 2 NÚT ĐỔI LỊCH VÀ HỦY LỊCH -->
+          <div id="candidateSlotActions" class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="changePracticeSlot()" 
+              class="w-full py-2.5 px-3 rounded-xl border border-indigo-200 text-indigo-600 hover:bg-indigo-50 font-bold text-xs flex items-center justify-center space-x-1.5 transition active:scale-95">
+              <i class="ph ph-arrows-clockwise text-base"></i>
+              <span>Đổi lịch</span>
+            </button>
+            <button type="button" onclick="cancelPracticeSlot()" 
+              class="w-full py-2.5 px-3 rounded-xl border border-rose-200 text-rose-500 hover:bg-rose-50 font-bold text-xs flex items-center justify-center space-x-1.5 transition active:scale-95">
+              <i class="ph ph-trash text-base"></i>
+              <span>Hủy lịch</span>
+            </button>
+          </div>
+
           <div id="candidateActionBox" class="hidden space-y-2 pt-1"></div>
         </div>
+
       </div>
     </section>
 
-    <!-- 5. MÀN HÌNH GIÁM KHẢO CHẤM ĐIỂM -->
+    <!-- 5. MÀN HÌNH GIÁM KHẢO CHẤM ĐIỂM & ĐIỂM DANH LỊCH ĐĂNG KÝ -->
     <section id="examinerScreen" class="hidden space-y-3">
       <div class="flex justify-between items-center mb-1">
         <div class="flex items-center space-x-1.5 text-indigo-700 font-bold text-sm">
-          <i class="ph ph-magnifying-glass text-lg"></i>
-          <span>Khu Vực Giám Khảo Chấm Điểm</span>
+          <i class="ph ph-user-check text-lg"></i>
+          <span>Khu Vực Giám Khảo</span>
         </div>
         <button onclick="returnToDashboard()" class="text-xs text-slate-500 hover:text-slate-800 font-bold flex items-center space-x-1">
           <i class="ph ph-x"></i><span>Đóng</span>
         </button>
       </div>
 
-      <div id="gkSearchBox" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-        <label class="block text-xs font-bold text-slate-600 mb-1">Nhập mã thí sinh cần chấm</label>
-        <div class="flex gap-2">
-          <input type="text" id="gkInputCandidateId" placeholder="Ví dụ: C5487, CTV001..." class="flex-grow px-3 py-2 border rounded-xl text-sm uppercase font-bold outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
-          <button onclick="gkFindCandidate()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs">Xác nhận</button>
+      <!-- THANH ĐỔI TAB TÍNH NĂNG GIÁM KHẢO -->
+      <div class="flex border-b border-slate-200 bg-white rounded-2xl p-1 shadow-xs">
+        <button id="tabGiamKhaoBtn" onclick="switchExaminerTab('giamKhao')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition bg-indigo-600 text-white shadow-2xs">
+          <i class="ph ph-magnifying-glass text-base"></i>
+          <span>Giám Khảo</span>
+        </button>
+        <button id="tabLichDangKyBtn" onclick="switchExaminerTab('lichDangKy')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 flex items-center justify-center space-x-1.5 transition">
+          <i class="ph ph-calendar-check text-base"></i>
+          <span>Lịch Đăng Ký</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: GIÁM KHẢO (TRA CỨU MÃ & CHẤM ĐIỂM) -->
+      <div id="gkTabGiamKhaoContent" class="space-y-3">
+        <div id="gkSearchBox" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nhập mã thí sinh hoặc SĐT cần chấm</label>
+          <div class="flex gap-2">
+            <input type="text" id="gkInputCandidateId" placeholder="Ví dụ: C5487, 0389975487..." class="flex-grow px-3 py-2 border rounded-xl text-sm uppercase font-bold outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+            <button onclick="gkFindCandidate()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs">Xác nhận</button>
+          </div>
+        </div>
+
+        <div id="gkScoringPanel" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center border-b pb-2.5">
+            <div>
+              <h3 id="gkCandidateName" class="font-bold text-sm text-slate-900 leading-none">Nguyễn Văn A</h3>
+              <p id="gkCandidateCode" class="text-xs text-slate-500 font-semibold mt-1">CTV001</p>
+            </div>
+            <div id="gkBonusBadge" class="hidden bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+              +1 Thưởng Lý Thuyết
+            </div>
+          </div>
+
+          <div class="bg-slate-50/90 p-3 rounded-xl border border-slate-200 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên Giám khảo <span class="text-red-500">*</span></label>
+              <input type="text" id="gkExaminerNameInput" placeholder="Họ và tên Giám khảo" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">SĐT Giám khảo <span class="text-red-500">*</span></label>
+              <input type="tel" id="gkExaminerPhoneInput" placeholder="Số điện thoại" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+            </div>
+          </div>
+
+          <form id="practiceScoreForm" class="space-y-2 text-xs pt-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700">Ngoại hình</span>
+              <div class="flex gap-1.5 radio-pill">
+                <input type="radio" name="ngoaiHinh" id="nh0" value="0" class="hidden" checked><label for="nh0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
+                <input type="radio" name="ngoaiHinh" id="nh1" value="1" class="hidden"><label for="nh1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
+                <input type="radio" name="ngoaiHinh" id="nh2" value="2" class="hidden"><label for="nh2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700">Tác phong</span>
+              <div class="flex gap-1.5 radio-pill">
+                <input type="radio" name="tacPhong" id="tp0" value="0" class="hidden" checked><label for="tp0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
+                <input type="radio" name="tacPhong" id="tp1" value="1" class="hidden"><label for="tp1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
+                <input type="radio" name="tacPhong" id="tp2" value="2" class="hidden"><label for="tp2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700">Gói bánh</span>
+              <div class="flex gap-1.5 radio-pill">
+                <input type="radio" name="goiBanh" id="gb2" value="2" class="hidden" checked><label for="gb2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
+                <input type="radio" name="goiBanh" id="gb4" value="4" class="hidden"><label for="gb4" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">4</label>
+                <input type="radio" name="goiBanh" id="gb6" value="6" class="hidden"><label for="gb6" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">6</label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700">Buộc lạt</span>
+              <div class="flex gap-1.5 radio-pill">
+                <input type="radio" name="buocLat" id="bl0" value="0" class="hidden" checked><label for="bl0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
+                <input type="radio" name="buocLat" id="bl1" value="1" class="hidden"><label for="bl1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
+                <input type="radio" name="buocLat" id="bl2" value="2" class="hidden"><label for="bl2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700">Thuyết minh</span>
+              <div class="flex gap-1.5 radio-pill">
+                <input type="radio" name="thuyetMinh" id="tm2" value="2" class="hidden" checked><label for="tm2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
+                <input type="radio" name="thuyetMinh" id="tm4" value="4" class="hidden"><label for="tm4" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">4</label>
+                <input type="radio" name="thuyetMinh" id="tm6" value="6" class="hidden"><label for="tm6" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">6</label>
+              </div>
+            </div>
+          </form>
+
+          <div class="border-t pt-2 flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-700">Tổng điểm dự tính:</span>
+            <span id="calculatedTotalPreview" class="text-base font-black text-indigo-600">4 / 19</span>
+          </div>
+
+          <button onclick="promptSavePracticeScore()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-xs transition flex items-center justify-center space-x-1">
+            <i class="ph ph-floppy-disk text-sm"></i>
+            <span>Lưu Điểm Lên Hệ Thống</span>
+          </button>
         </div>
       </div>
 
-      <div id="gkScoringPanel" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex justify-between items-center border-b pb-2.5">
-          <div>
-            <h3 id="gkCandidateName" class="font-bold text-sm text-slate-900 leading-none">Nguyễn Văn A</h3>
-            <p id="gkCandidateCode" class="text-xs text-slate-500 font-semibold mt-1">CTV001</p>
-          </div>
-          <div id="gkBonusBadge" class="hidden bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
-            +1 Thưởng Lý Thuyết
+      <!-- TAB 2: LỊCH ĐĂNG KÝ -->
+      <div id="gkTabLichDangKyContent" class="hidden space-y-3">
+        <!-- Màn hình 1: Danh sách các ca thi -->
+        <div id="gkSlotListView" class="space-y-3">
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+              <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center space-x-1">
+                <i class="ph ph-table text-indigo-600 text-base"></i>
+                <span>Danh sách ca thi thực hành</span>
+              </h4>
+              <button onclick="refreshExaminerScheduleData()" class="text-[11px] text-indigo-600 hover:underline font-bold flex items-center space-x-0.5">
+                <i class="ph ph-arrows-clockwise text-xs"></i>
+                <span>Tải lại</span>
+              </button>
+            </div>
+            <div id="gkScheduleSummaryContainer" class="space-y-3"></div>
           </div>
         </div>
 
-        <div class="bg-slate-50/90 p-3 rounded-xl border border-slate-200 grid grid-cols-2 gap-2 text-xs">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên Giám khảo <span class="text-red-500">*</span></label>
-            <input type="text" id="gkExaminerNameInput" placeholder="Họ và tên Giám khảo" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+        <!-- Màn hình 2: Bảng danh sách CTV theo ca -->
+        <div id="gkSlotDetailView" class="hidden space-y-3">
+          <div class="flex justify-between items-center">
+            <button onclick="closeExaminerSlotDetail()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1 bg-indigo-50 px-2.5 py-1.5 rounded-xl transition">
+              <i class="ph ph-arrow-left"></i>
+              <span>Quay lại danh sách ca</span>
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">SĐT Giám khảo <span class="text-red-500">*</span></label>
-            <input type="tel" id="gkExaminerPhoneInput" placeholder="Số điện thoại" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+            <div class="border-b pb-2">
+              <h4 id="gkSlotDetailTitle" class="font-extrabold text-sm text-slate-900">Danh Sách Thí Sinh Ca Thi</h4>
+              <p id="gkSlotDetailSub" class="text-xs text-slate-500 mt-0.5 font-medium">Ca 08:30 - 10:00 • Địa điểm: Khu A</p>
+            </div>
+
+            <!-- Bảng danh sách thí sinh kèm SĐT và Icon gọi nhanh -->
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 uppercase font-black text-[10px] border-b border-slate-200">
+                    <th class="py-2.5 px-2 text-center w-8">STT</th>
+                    <th class="py-2.5 px-2">Họ và tên</th>
+                    <th class="py-2.5 px-2">Số điện thoại</th>
+                    <th class="py-2.5 px-2 text-center w-24">Có mặt</th>
+                  </tr>
+                </thead>
+                <tbody id="gkCandidateTableBody" class="divide-y divide-slate-100">
+                  <!-- Dữ liệu render tự động -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <form id="practiceScoreForm" class="space-y-2 text-xs pt-1">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Ngoại hình</span>
-            <div class="flex gap-1.5 radio-pill">
-              <input type="radio" name="ngoaiHinh" id="nh0" value="0" class="hidden" checked><label for="nh0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
-              <input type="radio" name="ngoaiHinh" id="nh1" value="1" class="hidden"><label for="nh1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
-              <input type="radio" name="ngoaiHinh" id="nh2" value="2" class="hidden"><label for="nh2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Tác phong</span>
-            <div class="flex gap-1.5 radio-pill">
-              <input type="radio" name="tacPhong" id="tp0" value="0" class="hidden" checked><label for="tp0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
-              <input type="radio" name="tacPhong" id="tp1" value="1" class="hidden"><label for="tp1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
-              <input type="radio" name="tacPhong" id="tp2" value="2" class="hidden"><label for="tp2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Gói bánh</span>
-            <div class="flex gap-1.5 radio-pill">
-              <input type="radio" name="goiBanh" id="gb2" value="2" class="hidden" checked><label for="gb2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
-              <input type="radio" name="goiBanh" id="gb4" value="4" class="hidden"><label for="gb4" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">4</label>
-              <input type="radio" name="goiBanh" id="gb6" value="6" class="hidden"><label for="gb6" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">6</label>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Buộc lạt</span>
-            <div class="flex gap-1.5 radio-pill">
-              <input type="radio" name="buocLat" id="bl0" value="0" class="hidden" checked><label for="bl0" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">0</label>
-              <input type="radio" name="buocLat" id="bl1" value="1" class="hidden"><label for="bl1" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">1</label>
-              <input type="radio" name="buocLat" id="bl2" value="2" class="hidden"><label for="bl2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700">Thuyết minh</span>
-            <div class="flex gap-1.5 radio-pill">
-              <input type="radio" name="thuyetMinh" id="tm2" value="2" class="hidden" checked><label for="tm2" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">2</label>
-              <input type="radio" name="thuyetMinh" id="tm4" value="4" class="hidden"><label for="tm4" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">4</label>
-              <input type="radio" name="thuyetMinh" id="tm6" value="6" class="hidden"><label for="tm6" class="px-3 py-1 border rounded-lg cursor-pointer font-bold">6</label>
-            </div>
-          </div>
-        </form>
-
-        <div class="border-t pt-2 flex justify-between items-center">
-          <span class="text-xs font-bold text-slate-700">Tổng điểm dự tính:</span>
-          <span id="calculatedTotalPreview" class="text-base font-black text-indigo-600">4 / 19</span>
-        </div>
-
-        <button onclick="promptSavePracticeScore()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-xs transition flex items-center justify-center space-x-1">
-          <i class="ph ph-floppy-disk text-sm"></i>
-          <span>Lưu Điểm Lên Hệ Thống</span>
-        </button>
       </div>
     </section>
 
-    <!-- 6. MÀN HÌNH BỐ TRÍ & QUẢN LÝ LỊCH THỰC HÀNH -->
+    <!-- 6. MÀN HÌNH BỐ TRÍ & QUẢN LÝ LỊCH THỰC HÀNH (ADMIN) -->
     <section id="scheduleAdminScreen" class="hidden space-y-3.5">
       <div class="flex justify-between items-center border-b pb-2">
         <div class="flex items-center space-x-1.5 text-indigo-700 font-bold text-sm">
@@ -440,7 +526,7 @@
       </div>
 
       <div class="text-xs text-slate-600 bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200 leading-relaxed font-medium">
-        Nhập Họ và tên và Số điện thoại để hệ thống khởi tạo mã thí sinh và ghi nhận kết quả thi của bạn.
+        Nhập Họ và tên và Số điện thoại để hệ thống lưu hồ sơ phục vụ đối chiếu và chấm điểm thi thực hành.
       </div>
 
       <div class="space-y-3">
@@ -463,57 +549,6 @@
           Hủy Bỏ
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL XÁC THỰC QUẢN TRỊ LỊCH ================= -->
-  <div id="calendarAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-      <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
-        <i class="ph ph-calendar-check text-2xl font-bold"></i>
-        <span class="text-base">Quản Trị Lịch Thực Hành</span>
-      </div>
-      
-      <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200 leading-relaxed">
-        <p class="font-bold text-slate-800">Chức năng dành riêng cho Quản trị viên.</p>
-        <p class="text-slate-500 mt-1">Vui lòng nhập mã bảo mật để truy cập:</p>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Mã bảo mật Quản trị lịch:</label>
-        <input type="password" id="calendarPinInput" placeholder="Nhập mã bảo mật 1..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
-        <div id="calendarPinError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="confirmCalendarPin()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold shadow-xs transition">
-          Xác Nhận
-        </button>
-        <button onclick="closeCalendarAuthModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
-          Hủy Bỏ
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL XEM DANH SÁCH THÍ SINH ĐÃ ĐĂNG KÝ CA ================= -->
-  <div id="slotCandidatesModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between border-b pb-2.5">
-        <div>
-          <h4 id="slotCandModalTitle" class="text-sm font-extrabold text-slate-900">Danh Sách Thí Sinh</h4>
-          <p id="slotCandModalSub" class="text-[11px] text-slate-500 mt-0.5">Ca thi</p>
-        </div>
-        <button onclick="document.getElementById('slotCandidatesModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-1">
-          <i class="ph ph-x text-lg"></i>
-        </button>
-      </div>
-
-      <div id="slotCandidatesList" class="space-y-2 text-xs"></div>
-
-      <button onclick="document.getElementById('slotCandidatesModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
-        Đóng
-      </button>
     </div>
   </div>
 
@@ -572,6 +607,66 @@
     </div>
   </div>
 
+  <!-- ================= MODAL ĐỔI TÀI KHOẢN (PIN 8888) ================= -->
+  <div id="switchModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
+        <i class="ph ph-key text-2xl"></i>
+        <span class="text-base">Xác Thực Đổi Tài Khoản</span>
+      </div>
+      
+      <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200 font-medium">
+        <p class="font-bold text-slate-800">Hệ thống khóa thông tin đăng nhập trên thiết bị này.</p>
+        <p class="text-slate-600">Liên hệ Quản trị viên nếu bắt buộc phải đổi tài khoản.</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu cấp quyền đổi tài khoản:</label>
+        <input type="password" id="switchAccountPasswordInput" placeholder="Nhập mật khẩu của quản trị viên..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+        <div id="switchAccountError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="confirmSwitchAccount()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold shadow-xs transition">
+          Xác Nhận
+        </button>
+        <button onclick="closeSwitchAccountModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
+          Hủy Bỏ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL XÁC THỰC QUẢN TRỊ LỊCH ================= -->
+  <div id="calendarAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
+        <i class="ph ph-calendar-check text-2xl font-bold"></i>
+        <span class="text-base">Quản Trị Lịch Thực Hành</span>
+      </div>
+      
+      <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200 leading-relaxed">
+        <p class="font-bold text-slate-800">Chức năng dành riêng cho Quản trị viên.</p>
+        <p class="text-slate-500 mt-1">Vui lòng nhập mã bảo mật để truy cập:</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Mã bảo mật Quản trị lịch:</label>
+        <input type="password" id="calendarPinInput" placeholder="Nhập mã bảo mật 1..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+        <div id="calendarPinError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="confirmCalendarPin()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold shadow-xs transition">
+          Xác Nhận
+        </button>
+        <button onclick="closeCalendarAuthModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
+          Hủy Bỏ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL XÁC THỰC GIÁM KHẢO ================= -->
   <div id="examinerAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
@@ -592,7 +687,7 @@
 
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Mã bảo mật Giám khảo:</label>
-        <input type="password" id="examinerPinInput" placeholder="Nhập mã bảo mật (6868)..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+        <input type="password" id="examinerPinInput" placeholder="Nhập mã mật khẩu..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
         <div id="examinerPinError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
       </div>
 
@@ -664,36 +759,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL ĐỔI TÀI KHOẢN (PIN 8888) ================= -->
-  <div id="switchModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-      <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
-        <i class="ph ph-key text-2xl"></i>
-        <span class="text-base">Xác Thực Đổi Tài Khoản</span>
-      </div>
-      
-      <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200 font-medium">
-        <p class="font-bold text-slate-800">Hệ thống khóa thông tin đăng nhập trên thiết bị này.</p>
-        <p class="text-slate-600">Liên hệ Quản trị viên nếu bắt buộc phải đổi tài khoản.</p>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu cấp quyền đổi tài khoản:</label>
-        <input type="password" id="switchAccountPasswordInput" placeholder="Nhập mật khẩu của quản trị viên..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
-        <div id="switchAccountError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="confirmSwitchAccount()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold shadow-xs transition">
-          Xác Nhận
-        </button>
-        <button onclick="closeSwitchAccountModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
-          Hủy Bỏ
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= MODAL KẾT QUẢ THI THỰC HÀNH ================= -->
   <div id="instantScoreModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4">
@@ -725,7 +790,6 @@
         </div>
       </div>
 
-      <!-- Nút điều hướng đăng ký lịch sự kiện -->
       <a id="btnPaymentInfoRedirect" href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md">
         <i class="ph ph-calendar-plus text-base"></i>
         <span id="btnPaymentInfoText">Đăng ký lịch sự kiện</span>
@@ -776,9 +840,9 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeqZ5Ky4w3rOND0UrGnZyuIFiVweUFEy7zjpiRWkl6WGgf6mvwpRqrW6u4GAeiGcb3jA/exec";
 
     const LOGIN_STATE = {
-      NONE: "NONE",    // Đăng nhập không tài khoản
-      QUICK: "QUICK",  // Đăng nhập Rút gọn (chỉ có Họ tên + SĐT)
-      FULL: "FULL"     // Đăng nhập Đầy đủ
+      NONE: "NONE",    
+      QUICK: "QUICK",  
+      FULL: "FULL"     
     };
 
     const DEFAULT_LESSONS = [
@@ -796,24 +860,60 @@
       { id: "Q5", question: "Thời gian luộc bánh chưng đạt tiêu chuẩn thường kéo dài bao lâu?", imgUrl: "", a: "2 - 3 tiếng", b: "8 - 10 tiếng", c: "15 - 20 tiếng", d: "24 tiếng", correct: "B", points: 20 }
     ];
 
-    const DEFAULT_SLOTS = [
-      { slotId: "SLOT_01", date: "2026-12-05", shift: "08:30 - 10:00", location: "Khu trải nghiệm A", maxSlot: 15, booked: 0 },
-      { slotId: "SLOT_02", date: "2026-12-05", shift: "10:15 - 11:45", location: "Khu trải nghiệm A", maxSlot: 15, booked: 0 },
-      { slotId: "SLOT_03", date: "2026-12-06", shift: "14:00 - 15:30", location: "Khu trải nghiệm B", maxSlot: 20, booked: 0 }
-    ];
-
     let currentUser = null;
     let appConfig = { admin_pin_exit: "8888", diem_ly_thuyet_dat: 80, giam_khao_pin: "6868", calendar_pin: "1111" };
     let trainingLessons = [...DEFAULT_LESSONS];
     let userTheoryRecord = null;
     let examQuestions = [...DEFAULT_QUESTIONS];
     let activeQuestions = [];
-    let practiceSlots = [...DEFAULT_SLOTS];
+    let practiceSlots = [];
     let currentQIndex = 0;
     let userAnswers = {};
     let candidateUnderExam = null;
     let pollTimer = null;
     let confirmCallback = null;
+
+    function isTodayOrUpcoming(dateStr) {
+      if (!dateStr) return false;
+      const str = String(dateStr).trim();
+      let ymd = "";
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+        ymd = str.substring(0, 10);
+      } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) {
+        const parts = str.split("/");
+        ymd = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+      } else {
+        const d = new Date(dateStr);
+        if (!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          ymd = `${y}-${m}-${day}`;
+        }
+      }
+      if (!ymd) return false;
+
+      const now = new Date();
+      const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      return ymd >= todayYmd;
+    }
+
+    function getAttendanceMap() {
+      try {
+        const saved = localStorage.getItem("aba_attendance_map");
+        return saved ? JSON.parse(saved) : {};
+      } catch(e) {
+        return {};
+      }
+    }
+
+    function saveAttendanceState(maCTV, state) {
+      const map = getAttendanceMap();
+      map[maCTV] = state;
+      try {
+        localStorage.setItem("aba_attendance_map", JSON.stringify(map));
+      } catch(e){}
+    }
 
     function formatPhone(phone) {
       if (!phone) return "";
@@ -942,7 +1042,21 @@
         currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
       }
       updateHeaderUser();
+
       if (currentUser && currentUser.loginType !== LOGIN_STATE.NONE) {
+        if (currentUser.sdt) {
+          safeFetchJson(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "syncQuickAccount",
+              payload: {
+                maCTV: currentUser.maCTV || currentUser.id,
+                hoTen: currentUser.hoTen || currentUser.name,
+                sdt: currentUser.sdt
+              }
+            })
+          });
+        }
         fetchInitData(currentUser.maCTV || currentUser.id);
       }
     }
@@ -961,11 +1075,13 @@
     }
 
     function openLoginModal() {
-      document.getElementById("loginModal").classList.remove("hidden");
+      const modal = document.getElementById("loginModal");
+      if (modal) modal.classList.remove("hidden");
     }
 
     function closeLoginModal() {
-      document.getElementById("loginModal").classList.add("hidden");
+      const modal = document.getElementById("loginModal");
+      if (modal) modal.classList.add("hidden");
     }
 
     function switchView(viewId) {
@@ -1066,6 +1182,8 @@
       }
     }
 
+    /* ================= TẠO TÀI KHOẢN RÚT GỌN -> LƯU KETQUATHUCHANH ================= */
+
     function openQuickAuthModal() {
       document.getElementById("quickHoTen").value = "";
       document.getElementById("quickSdt").value = "";
@@ -1111,137 +1229,64 @@
       localStorage.setItem("aba_user_profile", JSON.stringify(currentUser));
       updateHeaderUser();
       closeQuickAuthModal();
+
+      safeFetchJson(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "syncQuickAccount",
+          payload: {
+            maCTV: maCTV,
+            hoTen: hoTen,
+            sdt: cleanSdt
+          }
+        })
+      });
+
       startTheoryExamReal();
     }
 
-    function openCalendarAuthModal() {
-      document.getElementById("calendarPinInput").value = "";
-      document.getElementById("calendarPinError").classList.add("hidden");
-      document.getElementById("calendarAuthModal").classList.remove("hidden");
-    }
+    /* ================= GIÁM KHẢO TAB & ĐIỂM DANH DỰA VÀO SĐT ================= */
 
-    function closeCalendarAuthModal() {
-      document.getElementById("calendarAuthModal").classList.add("hidden");
-    }
+    function switchExaminerTab(tabName) {
+      const btnGk = document.getElementById("tabGiamKhaoBtn");
+      const btnLdk = document.getElementById("tabLichDangKyBtn");
+      const contentGk = document.getElementById("gkTabGiamKhaoContent");
+      const contentLdk = document.getElementById("gkTabLichDangKyContent");
 
-    async function confirmCalendarPin() {
-      const pin = document.getElementById("calendarPinInput").value.trim();
-      const errBox = document.getElementById("calendarPinError");
-
-      if (!pin) {
-        errBox.innerText = "Vui lòng nhập mã bảo mật!";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      errBox.classList.add("hidden");
-
-      const localPin = String(appConfig.calendar_pin || "1111").trim();
-      if (pin === localPin || pin === "1111") {
-        closeCalendarAuthModal();
-        openScheduleAdminScreen();
-        return;
-      }
-
-      const res = await safeFetchJson(`${SCRIPT_URL}?action=verifyCalendarPin&pin=${encodeURIComponent(pin)}`);
-      if (res.success) {
-        closeCalendarAuthModal();
-        openScheduleAdminScreen();
+      if (tabName === 'giamKhao') {
+        btnGk.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition bg-indigo-600 text-white shadow-2xs";
+        btnLdk.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 flex items-center justify-center space-x-1.5 transition";
+        contentGk.classList.remove("hidden");
+        contentLdk.classList.add("hidden");
       } else {
-        errBox.innerText = res.message || "Mã bảo mật Quản trị lịch không chính xác!";
-        errBox.classList.remove("hidden");
+        btnLdk.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition bg-indigo-600 text-white shadow-2xs";
+        btnGk.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:text-indigo-600 flex items-center justify-center space-x-1.5 transition";
+        contentLdk.classList.remove("hidden");
+        contentGk.classList.add("hidden");
+        renderExaminerScheduleSummary();
       }
     }
 
-    function syncSchedDateDisplay(val) {
-      const disp = document.getElementById("schedInputDateDisplay");
-      if (disp) disp.value = formatDateDMY(val);
-    }
-
-    function openScheduleAdminScreen() {
-      switchView("scheduleAdminScreen");
-      const todayStr = new Date().toISOString().split("T")[0];
-      const dateInp = document.getElementById("schedInputDate");
-      if (dateInp && !dateInp.value) {
-        dateInp.value = todayStr;
-      }
-      syncSchedDateDisplay(dateInp ? dateInp.value : todayStr);
-      
-      const container = document.getElementById("shiftRowsContainer");
-      if (container && container.children.length === 0) {
-        resetShiftRows();
-      }
-      renderScheduleSummaryTable();
-    }
-
-    function quickAddShiftForGroup(location, date) {
-      document.getElementById("schedInputLocation").value = location;
-      document.getElementById("schedInputDate").value = date;
-      syncSchedDateDisplay(date);
-      resetShiftRows();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function addShiftRow(defaultShift = "", defaultMax = 15) {
-      const container = document.getElementById("shiftRowsContainer");
-      if (!container) return;
-
-      const rowId = "shift_row_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      const rowDiv = document.createElement("div");
-      rowDiv.id = rowId;
-      rowDiv.className = "flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200/90";
-
-      rowDiv.innerHTML = `
-        <div class="flex-grow">
-          <input type="text" placeholder="Vd: Ca 1: 08:30 - 10:00" value="${defaultShift}" class="shift-time-input w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
-        </div>
-        <div class="w-20">
-          <input type="number" min="1" max="200" placeholder="Số lượng" value="${defaultMax}" class="shift-max-input w-full px-2 py-1.5 text-xs text-center border rounded-lg bg-white font-bold focus:ring-1 focus:ring-indigo-500 outline-none" title="Số lượng thí sinh tối đa">
-        </div>
-        <button type="button" onclick="removeShiftRow('${rowId}')" title="Xóa ca này" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition">
-          <i class="ph ph-trash text-base"></i>
-        </button>
-      `;
-      container.appendChild(rowDiv);
-    }
-
-    function removeShiftRow(rowId) {
-      const container = document.getElementById("shiftRowsContainer");
-      const rows = container.querySelectorAll("[id^='shift_row_']");
-      if (rows.length <= 1) {
-        showModernAlert("Lưu ý", "Cần có tối thiểu 1 khung giờ thi!", "info");
-        return;
-      }
-      const targetRow = document.getElementById(rowId);
-      if (targetRow) targetRow.remove();
-    }
-
-    function resetShiftRows() {
-      const container = document.getElementById("shiftRowsContainer");
-      if (container) {
-        container.innerHTML = "";
-        addShiftRow("08:30 - 10:00", 15);
-      }
-    }
-
-    async function refreshScheduleData() {
+    async function refreshExaminerScheduleData() {
       await fetchInitData(currentUser ? (currentUser.maCTV || currentUser.id) : "");
-      renderScheduleSummaryTable();
-      showModernAlert("Đồng bộ", "Đã cập nhật dữ liệu lịch thực hành mới nhất!", "success");
+      renderExaminerScheduleSummary();
+      showModernAlert("Tải lại", "Đã cập nhật danh sách ca thi mới nhất!", "success");
     }
 
-    function renderScheduleSummaryTable() {
-      const container = document.getElementById("scheduleSummaryContainer");
+    function renderExaminerScheduleSummary() {
+      const container = document.getElementById("gkScheduleSummaryContainer");
       if (!container) return;
       container.innerHTML = "";
 
-      if (!practiceSlots || practiceSlots.length === 0) {
-        container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Chưa có lịch thực hành nào được bố trí.</p>`;
+      const activeSlots = (practiceSlots || []).filter(s => isTodayOrUpcoming(s.date));
+
+      if (activeSlots.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Hiện tại không có ca thi nào hôm nay hoặc sắp tới.</p>`;
         return;
       }
 
       const groups = {};
-      practiceSlots.forEach(slot => {
+      activeSlots.forEach(slot => {
         const key = `${slot.location}___${slot.date}`;
         if (!groups[key]) groups[key] = { location: slot.location, date: slot.date, slots: [] };
         groups[key].slots.push(slot);
@@ -1253,53 +1298,37 @@
 
         let shiftsHtml = "";
         group.slots.forEach(s => {
-          const isFull = s.booked >= s.maxSlot;
           shiftsHtml += `
-            <div class="bg-white p-3 rounded-xl border border-slate-200/90 flex items-center justify-between">
+            <div onclick="openExaminerSlotDetail('${s.slotId}', '${s.shift}', '${group.location}', '${group.date}')" class="bg-white p-3 rounded-xl border border-slate-200/90 flex items-center justify-between cursor-pointer hover:border-indigo-400 hover:shadow-xs transition">
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-extrabold text-xs text-slate-900">${s.shift}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
                     Đã đăng ký: ${s.booked}/${s.maxSlot}
                   </span>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-0.5 font-mono">Mã ca: ${s.slotId}</p>
               </div>
-              <div class="flex items-center space-x-1 shrink-0">
-                <button onclick="viewSlotCandidates('${s.slotId}', '${s.shift}', '${group.location}', '${group.date}')" title="Xem danh sách thí sinh" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold transition flex items-center space-x-0.5">
-                  <i class="ph ph-users"></i>
-                  <span>DS (${s.booked})</span>
-                </button>
-                <button onclick="promptDeleteSlot('${s.slotId}', '${s.shift}')" title="Xóa ca thi" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition">
-                  <i class="ph ph-trash text-sm"></i>
-                </button>
-              </div>
+              <button class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-bold transition flex items-center space-x-1">
+                <i class="ph ph-users"></i>
+                <span>Xem DS (${s.booked})</span>
+              </button>
             </div>
           `;
         });
 
         groupCard.innerHTML = `
-          <div class="flex justify-between items-start border-b border-slate-200/80 pb-2">
-            <div>
-              <h5 class="font-black text-xs text-indigo-900 flex items-center space-x-1">
-                <i class="ph ph-map-pin text-indigo-600"></i>
-                <span>${group.location}</span>
-              </h5>
-              <p class="text-[11px] text-slate-500 font-semibold mt-0.5 flex items-center space-x-1">
-                <i class="ph ph-calendar"></i>
-                <span>Ngày: ${formatDateDMY(group.date)}</span>
-                <span class="text-slate-300">•</span>
-                <span class="text-indigo-600 font-bold">${group.slots.length} ca</span>
-              </p>
-            </div>
-            <div class="flex items-center space-x-1">
-              <button onclick="quickAddShiftForGroup('${group.location}', '${group.date}')" title="Thêm ca vào ngày này" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-lg transition border border-indigo-200">
-                + Thêm ca
-              </button>
-              <button onclick="promptDeleteScheduleGroup('${group.location}', '${group.date}')" title="Xóa toàn bộ lịch ngày này" class="text-[10px] font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition border border-rose-200">
-                Xóa lịch
-              </button>
-            </div>
+          <div class="border-b border-slate-200/80 pb-2">
+            <h5 class="font-black text-xs text-indigo-900 flex items-center space-x-1">
+              <i class="ph ph-map-pin text-indigo-600"></i>
+              <span>${group.location}</span>
+            </h5>
+            <p class="text-[11px] text-slate-500 font-semibold mt-0.5 flex items-center space-x-1">
+              <i class="ph ph-calendar"></i>
+              <span>Ngày: ${formatDateDMY(group.date)}</span>
+              <span class="text-slate-300">•</span>
+              <span class="text-indigo-600 font-bold">${group.slots.length} ca</span>
+            </p>
           </div>
           <div class="space-y-1.5">
             ${shiftsHtml}
@@ -1310,823 +1339,142 @@
       });
     }
 
-    async function submitSavePracticeSlot() {
-      const diaDiem = document.getElementById("schedInputLocation").value.trim();
-      const ngay = document.getElementById("schedInputDate").value.trim();
+    async function openExaminerSlotDetail(slotId, shift, location, date) {
+      document.getElementById("gkSlotListView").classList.add("hidden");
+      document.getElementById("gkSlotDetailView").classList.remove("hidden");
 
-      if (!diaDiem || !ngay) {
-        showModernAlert("Thiếu thông tin", "Vui lòng nhập Địa điểm và chọn Ngày thi!", "error");
-        return;
-      }
+      document.getElementById("gkSlotDetailTitle").innerText = `Danh Sách CTV - Ca ${shift}`;
+      document.getElementById("gkSlotDetailSub").innerText = `${location} • Ngày ${formatDateDMY(date)}`;
 
-      const rows = document.querySelectorAll("#shiftRowsContainer [id^='shift_row_']");
-      const shifts = [];
-
-      rows.forEach(r => {
-        const timeVal = r.querySelector(".shift-time-input")?.value.trim();
-        const maxVal = Number(r.querySelector(".shift-max-input")?.value) || 15;
-        if (timeVal) {
-          shifts.push({ caGio: timeVal, soLuongToiDa: maxVal });
-        }
-      });
-
-      if (shifts.length === 0) {
-        showModernAlert("Thiếu thông tin", "Vui lòng nhập ít nhất một Ca / Khung giờ thi!", "error");
-        return;
-      }
-
-      const nowTs = Date.now();
-      shifts.forEach((s, idx) => {
-        const localSlotId = "SLOT_" + nowTs + "_" + (idx + 1);
-        practiceSlots.push({
-          slotId: localSlotId,
-          date: ngay,
-          shift: s.caGio,
-          location: diaDiem,
-          maxSlot: s.soLuongToiDa,
-          booked: 0
-        });
-      });
-
-      renderScheduleSummaryTable();
-      resetShiftRows();
-
-      showModernAlert("Thành công", `Đã lưu thành công ${shifts.length} ca thi vào ngày ${ngay} tại ${diaDiem}!`, "success");
-
-      await safeFetchJson(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "adminSaveSlot",
-          payload: { diaDiem, ngay, shifts }
-        })
-      });
-    }
-
-    function promptDeleteSlot(slotId, shiftName) {
-      showModernConfirm("Xác nhận xóa ca", `Bạn có chắc muốn xóa ca "${shiftName}"?`, async () => {
-        practiceSlots = practiceSlots.filter(s => s.slotId !== slotId);
-        renderScheduleSummaryTable();
-
-        await safeFetchJson(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "adminDeleteSlot", payload: { slotId } })
-        });
-        showModernAlert("Đã xóa", "Đã xóa ca thi thành công!", "success");
-      });
-    }
-
-    function promptDeleteScheduleGroup(location, date) {
-      showModernConfirm("Xóa toàn bộ lịch", `Bạn có chắc chắn muốn xóa TOÀN BỘ các ca thi tại "${location}" vào ngày ${date}?`, async () => {
-        practiceSlots = practiceSlots.filter(s => !(s.location === location && s.date === date));
-        renderScheduleSummaryTable();
-
-        await safeFetchJson(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "adminDeleteScheduleGroup", payload: { diaDiem: location, ngay: date } })
-        });
-        showModernAlert("Đã xóa", "Đã xóa lịch thực hành thành công!", "success");
-      });
-    }
-
-    async function viewSlotCandidates(slotId, shift, location, date) {
-      const modal = document.getElementById("slotCandidatesModal");
-      const title = document.getElementById("slotCandModalTitle");
-      const sub = document.getElementById("slotCandModalSub");
-      const list = document.getElementById("slotCandidatesList");
-
-      title.innerText = `DS Thí Sinh (${shift})`;
-      sub.innerText = `${location} • Ngày ${formatDateDMY(date)}`;
-      list.innerHTML = `<div class="p-4 text-center text-slate-400 font-medium">Đang tải danh sách thí sinh...</div>`;
-      modal.classList.remove("hidden");
+      const tableBody = document.getElementById("gkCandidateTableBody");
+      tableBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 font-medium">Đang tải danh sách CTV...</td></tr>`;
 
       const res = await safeFetchJson(`${SCRIPT_URL}?action=getSlotCandidates&slotId=${encodeURIComponent(slotId)}`);
 
       if (res.success && res.candidates && res.candidates.length > 0) {
-        list.innerHTML = res.candidates.map((c, i) => `
-          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-            <div>
-              <p class="font-extrabold text-slate-900">${i + 1}. ${c.hoTen}</p>
-              <p class="text-[10px] text-slate-500 font-mono">Mã: ${c.maCTV} • Lý thuyết: ${c.tongDiem}đ</p>
-            </div>
-            <span class="text-[10px] text-slate-400">${c.thoiGianNop ? String(c.thoiGianNop).split(" ")[0] : ""}</span>
-          </div>
-        `).join("");
+        renderCandidateTableRows(res.candidates);
       } else {
-        list.innerHTML = `<p class="p-4 text-center text-slate-400 font-medium">Chưa có thí sinh nào đăng ký ca này.</p>`;
+        tableBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 font-medium">Chưa có CTV nào đăng ký ca này.</td></tr>`;
       }
     }
 
-    function openOnlineTraining() {
-      const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
-      const btnAdd = document.getElementById("btnAddNewLesson");
-      if (isAdmin) btnAdd.classList.remove("hidden");
-      else btnAdd.classList.add("hidden");
-      closeLessonForm();
-      renderTrainingLessons();
-      document.getElementById("trainingModal").classList.remove("hidden");
+    function closeExaminerSlotDetail() {
+      document.getElementById("gkSlotDetailView").classList.add("hidden");
+      document.getElementById("gkSlotListView").classList.remove("hidden");
     }
 
-    function closeOnlineTraining() {
-      document.getElementById("trainingModal").classList.add("hidden");
-    }
+    function renderCandidateTableRows(candidates) {
+      const tableBody = document.getElementById("gkCandidateTableBody");
+      const attendanceMap = getAttendanceMap();
 
-    function renderTrainingLessons() {
-      const listEl = document.getElementById("trainingLessonList");
-      listEl.innerHTML = "";
-      const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
+      tableBody.innerHTML = candidates.map((c, i) => {
+        const hasScore = Boolean(c.daCham || (c.tongDiemThucHanh !== undefined && c.tongDiemThucHanh !== null && c.tongDiemThucHanh !== ""));
+        const finalScore = hasScore ? (c.tongDiemThucHanh || c.tongDiemTH || 0) : null;
+        const isChecked = Boolean(attendanceMap[c.maCTV] || hasScore);
+        const sdt = formatPhone(c.sdt || c.phone || "");
 
-      trainingLessons.forEach((lesson) => {
-        const item = document.createElement("div");
-        const hasUrl = Boolean(lesson.linkUrl && lesson.linkUrl.trim() !== "");
-        item.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 hover:shadow-xs transition flex items-center justify-between";
-        
-        let adminActionButtons = "";
-        if (isAdmin) {
-          adminActionButtons = `
-            <div class="flex items-center space-x-1 shrink-0 ml-2" onclick="event.stopPropagation()">
-              <button onclick="openLessonForm('edit', '${lesson.id}')" title="Sửa bài" class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition">
-                <i class="ph ph-pencil text-xs"></i>
-              </button>
-              <button onclick="promptDeleteLesson('${lesson.id}', '${lesson.tieuDe}')" title="Xóa bài" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition">
-                <i class="ph ph-trash text-xs"></i>
-              </button>
-            </div>
+        const phoneCellHtml = sdt ? `
+          <div class="flex items-center space-x-1.5">
+            <span class="font-mono font-bold text-slate-800 text-[11px]">${sdt}</span>
+            <a href="tel:${sdt}" class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition shadow-2xs" title="Gọi cho ${c.hoTen}">
+              <i class="ph ph-phone-call text-xs"></i>
+            </a>
+          </div>
+        ` : `<span class="text-slate-400 italic text-[11px]">Chưa cập nhật</span>`;
+
+        const candDataStr = encodeURIComponent(JSON.stringify(c));
+
+        if (hasScore) {
+          return `
+            <tr class="bg-slate-100/80 text-slate-400 select-none border-b border-slate-100">
+              <td class="py-2.5 px-2 text-center font-bold text-slate-400">${i + 1}</td>
+              <td class="py-2.5 px-2">
+                <span class="font-bold text-slate-500 cursor-not-allowed">${c.hoTen}</span>
+                <span class="block text-[10px] text-slate-400 font-mono">Mã: ${c.maCTV}</span>
+              </td>
+              <td class="py-2.5 px-2 font-mono">
+                ${phoneCellHtml}
+              </td>
+              <td class="py-2.5 px-2 text-center">
+                <div class="flex items-center justify-center space-x-1">
+                  <span class="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${finalScore}đ</span>
+                  <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shadow-2xs">
+                    <i class="ph ph-check"></i>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
+        } else {
+          return `
+            <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+              <td class="py-2.5 px-2 text-center font-bold text-slate-600">${i + 1}</td>
+              <td class="py-2.5 px-2">
+                <button onclick="selectCandidateToGrade('${candDataStr}')" class="font-bold text-indigo-700 hover:text-indigo-900 hover:underline text-left">
+                  ${c.hoTen}
+                </button>
+                <span class="block text-[10px] text-slate-400 font-mono">Mã: ${c.maCTV}</span>
+              </td>
+              <td class="py-2.5 px-2 font-mono">
+                ${phoneCellHtml}
+              </td>
+              <td class="py-2.5 px-2 text-center">
+                <button onclick="toggleAttendance('${c.maCTV}', this)" class="w-6 h-6 rounded-lg border-2 transition-all inline-flex items-center justify-center ${isChecked ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs' : 'border-slate-300 bg-white text-transparent hover:border-indigo-400'}">
+                  <i class="ph ph-check font-black text-xs"></i>
+                </button>
+              </td>
+            </tr>
           `;
         }
-
-        item.innerHTML = `
-          <div class="flex-grow pr-1 cursor-pointer">
-            <h4 class="text-xs font-bold text-slate-800 hover:text-blue-600 transition flex items-center space-x-1.5">
-              <span>${lesson.tieuDe}</span>
-              ${hasUrl ? '<i class="ph ph-arrow-square-out text-blue-500 text-sm"></i>' : ''}
-            </h4>
-            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${lesson.moTa || 'Nhấn để mở tài liệu học tập'}</p>
-          </div>
-          <div class="flex items-center space-x-1">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasUrl ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'} shrink-0 cursor-pointer">
-              ${hasUrl ? 'Xem bài' : 'Chưa có link'}
-            </span>
-            ${adminActionButtons}
-          </div>
-        `;
-
-        item.querySelector(".flex-grow").onclick = () => {
-          if (hasUrl) {
-            window.open(lesson.linkUrl, "_blank");
-          } else {
-            showModernAlert("Chưa có link", `Bài học "${lesson.tieuDe}" hiện chưa được gắn link tài liệu!`, "info");
-          }
-        };
-
-        listEl.appendChild(item);
-      });
+      }).join("");
     }
 
-    function openLessonForm(mode, lessonId = null) {
-      const box = document.getElementById("lessonEditorBox");
-      const titleEl = document.getElementById("lessonEditorTitle");
-      const idInput = document.getElementById("editLessonId");
-      const titleInput = document.getElementById("editLessonTitle");
-      const urlInput = document.getElementById("editLessonUrl");
-      const descInput = document.getElementById("editLessonDesc");
+    function toggleAttendance(maCTV, btn) {
+      const map = getAttendanceMap();
+      const newState = !map[maCTV];
+      saveAttendanceState(maCTV, newState);
 
-      if (mode === 'add') {
-        titleEl.innerText = "Thêm Bài Học Mới";
-        idInput.value = "";
-        titleInput.value = "";
-        urlInput.value = "";
-        descInput.value = "";
+      if (newState) {
+        btn.className = "w-6 h-6 rounded-lg border-2 transition-all inline-flex items-center justify-center bg-emerald-600 border-emerald-600 text-white shadow-2xs scale-105";
       } else {
-        const lesson = trainingLessons.find(l => l.id === lessonId);
-        if (!lesson) return;
-        titleEl.innerText = "Chỉnh Sửa Bài Học";
-        idInput.value = lesson.id;
-        titleInput.value = lesson.tieuDe || "";
-        urlInput.value = lesson.linkUrl || "";
-        descInput.value = lesson.moTa || "";
-      }
-
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function closeLessonForm() {
-      document.getElementById("lessonEditorBox").classList.add("hidden");
-    }
-
-    async function submitSaveLesson() {
-      const id = document.getElementById("editLessonId").value.trim();
-      const tieuDe = document.getElementById("editLessonTitle").value.trim();
-      const linkUrl = document.getElementById("editLessonUrl").value.trim();
-      const moTa = document.getElementById("editLessonDesc").value.trim();
-
-      if (!tieuDe) {
-        showModernAlert("Thiếu thông tin", "Vui lòng nhập tên bài học!", "error");
-        return;
-      }
-
-      if (id) {
-        const l = trainingLessons.find(item => item.id === id);
-        if (l) {
-          l.tieuDe = tieuDe;
-          l.linkUrl = linkUrl;
-          l.moTa = moTa;
-        }
-      } else {
-        const newId = "L" + (trainingLessons.length + 1);
-        trainingLessons.push({ id: newId, tieuDe, linkUrl, moTa });
-      }
-
-      renderTrainingLessons();
-      closeLessonForm();
-
-      showModernAlert("Thành công", "Đang cập nhật bài học lên hệ thống...", "success");
-
-      const res = await safeFetchJson(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "saveTrainingLesson",
-          payload: { id, tieuDe, linkUrl, moTa }
-        })
-      });
-
-      if (res.success) {
-        showModernAlert("Hoàn tất", res.message || "Đã lưu bài học lên Google Sheet!", "success");
+        btn.className = "w-6 h-6 rounded-lg border-2 transition-all inline-flex items-center justify-center border-slate-300 bg-white text-transparent hover:border-indigo-400";
       }
     }
 
-    function promptDeleteLesson(id, title) {
-      showModernConfirm("Xác nhận xóa bài", `Bạn có chắc chắn muốn xóa bài học "${title}" khỏi hệ thống?`, async () => {
-        trainingLessons = trainingLessons.filter(l => l.id !== id);
-        renderTrainingLessons();
-
-        const res = await safeFetchJson(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "deleteTrainingLesson", payload: { id } })
-        });
-        showModernAlert("Đã xóa", res.message || "Đã xóa bài học thành công!", "success");
-      });
-    }
-
-    function openExaminerAuthModal() {
-      if (!currentUser || currentUser.loginType !== LOGIN_STATE.FULL) {
-        showModernAlert("Yêu cầu đăng nhập", "Giám khảo buộc phải đăng nhập đầy đủ tài khoản trước khi truy cập chức năng chấm điểm!", "error");
-        openLoginModal();
-        return;
-      }
-
-      document.getElementById("examinerPinInput").value = "";
-      document.getElementById("examinerPinError").classList.add("hidden");
-      document.getElementById("examinerAuthModal").classList.remove("hidden");
-    }
-
-    function closeExaminerAuthModal() {
-      document.getElementById("examinerAuthModal").classList.add("hidden");
-    }
-
-    async function confirmExaminerPin() {
-      const pin = document.getElementById("examinerPinInput").value.trim();
-      const errBox = document.getElementById("examinerPinError");
-
-      if (!pin) {
-        errBox.innerText = "Vui lòng nhập mã bảo mật Giám khảo!";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      errBox.classList.add("hidden");
-
-      const localPin = String(appConfig.giam_khao_pin || "6868").trim();
-      if (pin === localPin || pin === "6868") {
-        closeExaminerAuthModal();
-        switchView("examinerScreen");
-        prefillExaminerInfo();
-        return;
-      }
-
-      const res = await safeFetchJson(`${SCRIPT_URL}?action=verifyExaminerPin&pin=${encodeURIComponent(pin)}`);
-      if (res.success) {
-        closeExaminerAuthModal();
-        switchView("examinerScreen");
-        prefillExaminerInfo();
-      } else {
-        errBox.innerText = res.message || "Mã Giám khảo không chính xác!";
-        errBox.classList.remove("hidden");
-      }
-    }
-
-    function prefillExaminerInfo() {
-      if (currentUser) {
-        const nameInput = document.getElementById("gkExaminerNameInput");
-        const phoneInput = document.getElementById("gkExaminerPhoneInput");
-        if (nameInput) nameInput.value = currentUser.hoTen || currentUser.name || "";
-        if (phoneInput) phoneInput.value = formatPhone(currentUser.sdt || "");
-      }
-    }
-
-    document.getElementById("lookupPhoneInput").addEventListener("input", function(e) {
-      const val = e.target.value.replace(/\D/g, "");
-      if (val.length === 10) handleLookupPhone();
-    });
-
-    async function handleLookupPhone() {
-      const rawPhone = document.getElementById("lookupPhoneInput").value.trim();
-      const status = document.getElementById("lookupStatus");
-      const btn = document.getElementById("btnLookupPhone");
-
-      if (!rawPhone) {
-        status.innerText = "Vui lòng nhập số điện thoại!";
-        status.className = "text-[11px] font-bold text-red-600 block";
-        return;
-      }
-
-      const cleanPhone = formatPhone(rawPhone);
-      btn.disabled = true;
-      btn.innerText = "Đang tìm...";
-      status.innerText = "Đang tra cứu Data gốc...";
-      status.className = "text-[11px] font-medium text-amber-600 block";
-
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=lookupByPhone&phone=${encodeURIComponent(cleanPhone)}`);
-
-      if (data.success && data.user) {
-        document.getElementById("loginMaCTV").value = data.user.maCTV;
-        document.getElementById("loginHoTen").value = data.user.hoTen;
-        status.innerText = `✓ Đã tìm thấy: ${data.user.hoTen} (${data.user.maCTV})`;
-        status.className = "text-[11px] font-bold text-emerald-600 block";
-      } else {
-        status.innerText = data.message || "Không tìm thấy số điện thoại!";
-        status.className = "text-[11px] font-bold text-red-600 block";
-      }
-
-      btn.disabled = false;
-      btn.innerText = "Tìm & Điền";
-    }
-
-    async function handleLoginSubmit() {
-      const maCTV = document.getElementById("loginMaCTV").value.trim().toUpperCase();
-      const hoTen = document.getElementById("loginHoTen").value.trim();
-      const phoneInput = formatPhone(document.getElementById("lookupPhoneInput").value.trim());
-      const errBox = document.getElementById("loginError");
-      const btn = document.getElementById("btnLoginSubmit");
-
-      if (!maCTV || !hoTen) {
-        errBox.innerText = "Vui lòng nhập đầy đủ Mã nhân sự và Họ tên!";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      errBox.classList.add("hidden");
-      btn.disabled = true;
-      btn.innerText = "Đang đối chiếu dữ liệu...";
-
-      function completeLogin(userProfile) {
-        currentUser = {
-          ...userProfile,
-          loginType: LOGIN_STATE.FULL,
-          sdt: formatPhone(userProfile.sdt || phoneInput)
-        };
-        localStorage.setItem("aba_user_profile", JSON.stringify(currentUser));
-        updateHeaderUser();
-        closeLoginModal();
-        btn.disabled = false;
-        btn.innerText = "Xác Nhận Đăng Nhập Đầy Đủ";
-        fetchInitData(currentUser.maCTV || currentUser.id);
-      }
-
+    function selectCandidateToGrade(candDataStr) {
       try {
-        const verifyUrl = `${SCRIPT_URL}?action=verifyUser&maCTV=${encodeURIComponent(maCTV)}&hoTen=${encodeURIComponent(hoTen)}&sdt=${encodeURIComponent(phoneInput)}`;
-        const data = await safeFetchJson(verifyUrl);
+        const cand = JSON.parse(decodeURIComponent(candDataStr));
+        candidateUnderExam = cand;
+        switchExaminerTab('giamKhao');
+        document.getElementById("gkInputCandidateId").value = cand.maCTV;
+        document.getElementById("gkCandidateName").textContent = cand.hoTen;
+        document.getElementById("gkCandidateCode").textContent = `${cand.maCTV} • SĐT: ${formatPhone(cand.sdt)}`;
 
-        if (data.success && data.user) {
-          completeLogin(data.user);
-        } else if (data.isHtmlError || data.isNetworkError) {
-          completeLogin({
-            id: maCTV,
-            maCTV: maCTV,
-            name: hoTen,
-            hoTen: hoTen,
-            sdt: phoneInput,
-            role: "CTV"
-          });
-        } else {
-          errBox.innerText = data.message || "Không tìm thấy dữ liệu!";
-          errBox.classList.remove("hidden");
-          btn.disabled = false;
-          btn.innerText = "Xác Nhận Đăng Nhập Đầy Đủ";
-        }
-      } catch (err) {
-        completeLogin({
-          id: maCTV,
-          maCTV: maCTV,
-          name: hoTen,
-          hoTen: hoTen,
-          sdt: phoneInput,
-          role: "CTV"
-        });
-      }
-    }
+        const bonusBadge = document.getElementById("gkBonusBadge");
+        if (cand.diemToiDa) bonusBadge.classList.remove("hidden");
+        else bonusBadge.classList.add("hidden");
 
-    function openSwitchAccountModal() {
-      if (currentUser && (currentUser.maCTV === "888" || currentUser.id === "888")) {
-        showModernConfirm("Đăng xuất", "Đăng xuất tài khoản Quản trị viên test?", () => performLogout());
-        return;
-      }
-      document.getElementById("switchAccountPasswordInput").value = "";
-      document.getElementById("switchAccountError").classList.add("hidden");
-      document.getElementById("switchModal").classList.remove("hidden");
-    }
-
-    function closeSwitchAccountModal() {
-      document.getElementById("switchModal").classList.add("hidden");
-    }
-
-    async function confirmSwitchAccount() {
-      const pass = document.getElementById("switchAccountPasswordInput").value.trim();
-      const errBox = document.getElementById("switchAccountError");
-
-      if (!pass) {
-        errBox.innerText = "Vui lòng nhập mật khẩu!";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      errBox.classList.add("hidden");
-
-      const validLocalPin = String(appConfig.admin_pin_exit || "8888").trim();
-      if (pass === "8888" || pass === validLocalPin) {
-        closeSwitchAccountModal();
-        performLogout();
-        return;
-      }
-
-      const data = await safeFetchJson(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "verifySwitchAccount", password: pass })
-      });
-
-      if (data.success) {
-        closeSwitchAccountModal();
-        performLogout();
-      } else {
-        errBox.innerText = data.message || "Mật khẩu Quản trị không chính xác!";
-        errBox.classList.remove("hidden");
-      }
-    }
-
-    function performLogout() {
-      if (pollTimer) clearInterval(pollTimer);
-      localStorage.removeItem("aba_user_profile");
-      currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
-      userTheoryRecord = null;
-      updateHeaderUser();
-      
-      const maInput = document.getElementById("loginMaCTV");
-      if (maInput) maInput.value = "";
-      const nameInput = document.getElementById("loginHoTen");
-      if (nameInput) nameInput.value = "";
-      const phoneInput = document.getElementById("lookupPhoneInput");
-      if (phoneInput) phoneInput.value = "";
-      
-      returnToDashboard();
-    }
-
-    async function fetchInitData(maCTV) {
-      if (!maCTV) return;
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=getInitData&maNhanSu=${encodeURIComponent(maCTV)}`);
-      
-      if (data.success) {
-        appConfig = data.config || appConfig;
-        if (data.trainingLessons && data.trainingLessons.length > 0) trainingLessons = data.trainingLessons;
-        if (data.questions && data.questions.length > 0) examQuestions = data.questions;
-        if (data.slots && data.slots.length > 0) practiceSlots = data.slots;
-        userTheoryRecord = data.theoryRecord;
-      }
-      updateDashboardUI();
-    }
-
-    function startTheoryExam() {
-      if (!currentUser || currentUser.loginType === LOGIN_STATE.NONE) {
-        openQuickAuthModal();
-        return;
-      }
-      startTheoryExamReal();
-    }
-
-    function startTheoryExamReal() {
-      if (!examQuestions || examQuestions.length === 0) {
-        examQuestions = [...DEFAULT_QUESTIONS];
-      }
-      activeQuestions = shuffleArray(examQuestions);
-      currentQIndex = 0;
-      userAnswers = {};
-      switchView("theoryExamScreen");
-      renderCurrentQuestion();
-    }
-
-    function renderCurrentQuestion() {
-      const q = activeQuestions[currentQIndex];
-      if (!q) return showTheoryResults();
-
-      const pct = Math.round(((currentQIndex + 1) / activeQuestions.length) * 100);
-      document.getElementById("progressBarFill").style.width = pct + "%";
-      document.getElementById("questionProgress").textContent = `Câu ${currentQIndex + 1}/${activeQuestions.length}`;
-      document.getElementById("questionPoints").textContent = `+${q.points} điểm`;
-      document.getElementById("questionTitle").textContent = q.question;
-
-      const imgBox = document.getElementById("questionImgContainer");
-      if (q.imgUrl && String(q.imgUrl).trim() !== "") {
-        document.getElementById("questionImg").src = q.imgUrl;
-        imgBox.classList.remove("hidden");
-      } else {
-        imgBox.classList.add("hidden");
-      }
-
-      const answerBox = document.getElementById("answerContainer");
-      answerBox.innerHTML = "";
-      document.getElementById("instantFeedback").classList.add("hidden");
-      document.getElementById("btnNextQuestion").disabled = true;
-
-      const correctKey = String(q.correct || "").trim().toUpperCase();
-      const rawOptions = [
-        { text: q.a, isCorrect: correctKey === "A" },
-        { text: q.b, isCorrect: correctKey === "B" },
-        { text: q.c, isCorrect: correctKey === "C" },
-        { text: q.d, isCorrect: correctKey === "D" }
-      ].filter(opt => opt.text !== undefined && opt.text !== null && String(opt.text).trim() !== "");
-
-      const shuffledOptions = shuffleArray(rawOptions);
-      const labels = ["A", "B", "C", "D"];
-
-      shuffledOptions.forEach((opt, idx) => {
-        const displayLabel = labels[idx];
-        const btn = document.createElement("button");
-        btn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition-all flex items-center justify-between group cursor-pointer";
-        btn.id = `opt_${displayLabel}`;
-        btn.innerHTML = `
-          <div class="flex items-center space-x-3">
-            <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-              ${displayLabel}
-            </span>
-            <span class="text-xs font-bold text-slate-800 leading-snug">${opt.text}</span>
-          </div>
-          <i class="ph ph-circle text-slate-300 text-lg group-hover:text-indigo-400"></i>
-        `;
-        btn.onclick = () => selectAnswer(displayLabel, opt, shuffledOptions, q);
-        answerBox.appendChild(btn);
-      });
-    }
-
-    function selectAnswer(selectedLabel, chosenOpt, allDisplayOptions, q) {
-      document.querySelectorAll(".ans-btn").forEach(b => b.disabled = true);
-
-      const isCorrect = chosenOpt.isCorrect;
-      userAnswers[q.id] = {
-        selected: selectedLabel,
-        correct: isCorrect,
-        points: isCorrect ? q.points : 0
-      };
-
-      const chosenBtn = document.getElementById(`opt_${selectedLabel}`);
-      const labels = ["A", "B", "C", "D"];
-      let correctDisplayLabel = "";
-      let correctDisplayText = "";
-
-      allDisplayOptions.forEach((opt, idx) => {
-        if (opt.isCorrect) {
-          correctDisplayLabel = labels[idx];
-          correctDisplayText = opt.text;
-        }
-      });
-
-      if (isCorrect) {
-        chosenBtn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-sm transition-all flex items-center justify-between";
-        chosenBtn.querySelector("i").className = "ph-fill ph-check-circle text-emerald-600 text-xl";
-      } else {
-        chosenBtn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50/90 text-rose-900 shadow-sm transition-all flex items-center justify-between";
-        chosenBtn.querySelector("i").className = "ph-fill ph-x-circle text-rose-500 text-xl";
-
-        const correctBtn = document.getElementById(`opt_${correctDisplayLabel}`);
-        if (correctBtn) {
-          correctBtn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-900 transition-all flex items-center justify-between";
-          correctBtn.querySelector("i").className = "ph-fill ph-check-circle text-emerald-600 text-xl";
-        }
-      }
-
-      const feedback = document.getElementById("instantFeedback");
-      feedback.classList.remove("hidden");
-      if (isCorrect) {
-        feedback.className = "p-3.5 rounded-2xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-xs flex items-center space-x-2";
-        feedback.innerHTML = `<i class="ph ph-sparkle text-lg text-emerald-700"></i><span>Chính xác tuyệt đối! Bạn được +${q.points} điểm.</span>`;
-      } else {
-        feedback.className = "p-3.5 rounded-2xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300 shadow-xs flex items-center space-x-2";
-        feedback.innerHTML = `<i class="ph ph-warning-circle text-lg text-rose-700"></i><span>Chưa chính xác. Đáp án đúng là: <b>${correctDisplayLabel}. ${correctDisplayText}</b></span>`;
-      }
-
-      document.getElementById("btnNextQuestion").disabled = false;
-    }
-
-    function confirmAndNext() {
-      currentQIndex++;
-      if (currentQIndex < activeQuestions.length) {
-        renderCurrentQuestion();
-      } else {
-        showTheoryResults();
-      }
-    }
-
-    async function showTheoryResults() {
-      let total = 0;
-      let wrong = 0;
-      let maxPossible = 0;
-
-      activeQuestions.forEach(q => {
-        maxPossible += q.points;
-        const ans = userAnswers[q.id];
-        if (ans && ans.correct) total += ans.points;
-        else wrong++;
-      });
-
-      const passThreshold = Number(appConfig.diem_ly_thuyet_dat || 80);
-      const isPassed = total >= passThreshold;
-      const isMaxScore = (total === maxPossible && maxPossible > 0);
-
-      userTheoryRecord = {
-        totalScore: total,
-        wrongCount: wrong,
-        passed: isPassed,
-        isMaxScore: isMaxScore
-      };
-
-      switchView("theoryResultScreen");
-      document.getElementById("resTotalScore").textContent = total;
-      document.getElementById("resWrongCount").textContent = wrong;
-
-      const iconBox = document.getElementById("resultIcon");
-      const title = document.getElementById("resultTitle");
-      const desc = document.getElementById("resultDesc");
-      const btnReg = document.getElementById("btnGoToRegisterSlot");
-
-      if (isPassed) {
-        iconBox.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl font-bold bg-emerald-100 text-emerald-600";
-        iconBox.innerHTML = '<i class="ph ph-check-circle"></i>';
-        title.textContent = "Chúc Mừng! Đã Đạt Tiêu Chuẩn";
-        title.className = "text-lg font-black text-emerald-600";
-        desc.textContent = isMaxScore
-          ? "Bạn đạt điểm tối đa! Nhận quyền +1 điểm thưởng ở phần thi thực hành."
-          : "Bạn đã đủ điều kiện mở khóa vòng thi thực hành.";
-        btnReg.classList.remove("hidden");
-      } else {
-        iconBox.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl font-bold bg-rose-100 text-rose-600";
-        iconBox.innerHTML = '<i class="ph ph-x-circle"></i>';
-        title.textContent = "Chưa Đạt Yêu Cầu";
-        title.className = "text-lg font-black text-rose-600";
-        desc.textContent = `Bạn cần tối thiểu ${passThreshold} điểm để mở khóa phần thi thực hành. Vui lòng làm lại bài thi.`;
-        btnReg.classList.add("hidden");
-      }
-
-      safeFetchJson(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "submitTheory",
-          payload: {
-            maCTV: currentUser.maCTV,
-            hoTen: currentUser.hoTen,
-            tongDiem: total,
-            soCauSai: wrong,
-            datChuan: isPassed,
-            diemToiDa: isMaxScore
-          }
-        })
-      });
-    }
-
-    function retakeTheoryExam() {
-      startTheoryExam();
-    }
-
-    function showSlotSelection() {
-      switchView("slotSelectionScreen");
-      const box = document.getElementById("slotListContainer");
-      box.innerHTML = "";
-
-      if (!practiceSlots || practiceSlots.length === 0) {
-        box.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Hiện tại chưa có khung giờ thi thực hành nào mở đăng ký.</p>`;
-        return;
-      }
-
-      practiceSlots.forEach(slot => {
-        const isFull = slot.booked >= slot.maxSlot;
-        const card = document.createElement("div");
-        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between";
-        card.innerHTML = `
-          <div>
-            <div class="flex justify-between items-start mb-1.5">
-              <h4 class="font-bold text-sm text-slate-800">${slot.shift}</h4>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-indigo-100 text-indigo-700'}">
-                ${slot.booked}/${slot.maxSlot} Thí sinh
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-calendar mr-1"></i> Ngày: ${formatDateDMY(slot.date)}</p>
-            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-map-pin mr-1"></i> Địa điểm: ${slot.location}</p>
-          </div>
-          <button onclick="confirmSlotBooking('${slot.slotId}')" ${isFull ? 'disabled' : ''} class="mt-3 w-full py-2.5 rounded-xl text-xs font-bold ${isFull ? 'bg-slate-200 text-slate-400' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'}">
-            ${isFull ? 'Đã Hết Chỗ' : 'Đăng Ký Khung Giờ Này'}
-          </button>
-        `;
-        box.appendChild(card);
-      });
-    }
-
-    function confirmSlotBooking(slotId) {
-      showModernConfirm("Đăng ký ca thi", "Bạn có chắc chắn muốn đăng ký khung giờ thi thực hành này?", async () => {
-        if (userTheoryRecord) userTheoryRecord.slotId = slotId;
-
-        await safeFetchJson(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "registerSlot",
-            payload: { maCTV: currentUser.maCTV, slotId: slotId }
-          })
-        });
-
-        showModernAlert("Đăng ký thành công", "Bạn đã đăng ký lịch thi thực hành thành công!", "success");
-        startCandidatePracticeView();
-      });
-    }
-
-    function startCandidatePracticeView() {
-      switchView("candidatePracticeScreen");
-      document.getElementById("displayCandidateId").textContent = currentUser.maCTV;
-
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(checkPracticeResultPolling, 3000);
-    }
-
-    async function checkPracticeResultPolling() {
-      if (!currentUser || !currentUser.maCTV) return;
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=checkMyResult&maCTV=${encodeURIComponent(currentUser.maCTV)}`);
-      if (data && data.hasScore) {
-        clearInterval(pollTimer);
-        const score = data.score;
-        const totalScore = Number(score.tongDiem) || 0;
-
-        document.getElementById("waitScoreBox").innerHTML = '<i class="ph ph-check-circle text-emerald-600 text-base"></i> Đã hoàn thành chấm điểm!';
-
-        const badge = document.getElementById("candidateCardBadge");
-        const actionBox = document.getElementById("candidateActionBox");
-        actionBox.classList.remove("hidden");
-
-        // Xử lý đổi giao diện thẻ nếu đang ở trạng thái Đăng nhập Rút gọn
-        if (currentUser.loginType === LOGIN_STATE.QUICK) {
-          badge.className = "inline-block bg-amber-100 text-amber-900 text-xs px-3.5 py-2 rounded-2xl font-extrabold uppercase mb-4 leading-relaxed border border-amber-300 shadow-2xs";
-          badge.innerText = "HÃY HOÀN THÀNH THÔNG TIN THANH TOÁN NHÂN SỰ ĐỂ ĐĂNG KÝ LỊCH SỰ KIỆN";
-
-          actionBox.innerHTML = `
-            <a href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md transition">
-              <i class="ph ph-calendar-plus text-base"></i>
-              <span>Đăng Ký Lịch Sự Kiện</span>
-            </a>
-          `;
-        } else {
-          actionBox.innerHTML = `
-            <a href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md transition">
-              <i class="ph ph-calendar-plus text-base"></i>
-              <span>Đăng Ký Lịch Sự Kiện</span>
-            </a>
-          `;
-        }
-
-        // Cập nhật Modal Kết quả
-        document.getElementById("modalFinalScore").textContent = `${totalScore} / 19`;
-        document.getElementById("modalExaminerName").textContent = score.tenGiamKhao || "Giám khảo chuyên môn";
-        document.getElementById("modalExaminerPhone").textContent = formatPhone(score.sdtGiamKhao) || "Chưa cập nhật";
-        document.getElementById("modalExamTime").textContent = score.time || "Vừa xong";
-        
-        const btnRedirect = document.getElementById("btnPaymentInfoRedirect");
-        const btnTextEl = document.getElementById("btnPaymentInfoText");
-        btnRedirect.href = "https://khanhle90.github.io/dangkylich/";
-        btnTextEl.innerText = "Đăng ký lịch sự kiện";
-
-        document.getElementById("instantScoreModal").classList.remove("hidden");
-      }
+        document.getElementById("gkScoringPanel").classList.remove("hidden");
+        calculateLivePracticeScore();
+      } catch(e) {}
     }
 
     async function gkFindCandidate() {
-      const code = document.getElementById("gkInputCandidateId").value.trim().toUpperCase();
-      if (!code) {
-        showModernAlert("Thiếu thông tin", "Vui lòng nhập mã thí sinh!", "error");
+      const inputVal = document.getElementById("gkInputCandidateId").value.trim().toUpperCase();
+      if (!inputVal) {
+        showModernAlert("Thiếu thông tin", "Vui lòng nhập mã hoặc SĐT thí sinh!", "error");
         return;
       }
 
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=getCandidateInfo&maCTV=${encodeURIComponent(code)}`);
+      const data = await safeFetchJson(`${SCRIPT_URL}?action=getCandidateInfo&maCTV=${encodeURIComponent(inputVal)}`);
       if (!data || !data.found) {
-        showModernAlert("Không tìm thấy", (data && data.message) || "Không tìm thấy hồ sơ lý thuyết của thí sinh!", "error");
+        showModernAlert("Không tìm thấy", (data && data.message) || "Không tìm thấy hồ sơ của thí sinh!", "error");
         return;
       }
 
       candidateUnderExam = data;
       document.getElementById("gkCandidateName").textContent = data.hoTen;
-      document.getElementById("gkCandidateCode").textContent = data.maCTV;
+      document.getElementById("gkCandidateCode").textContent = `${data.maCTV} • SĐT: ${formatPhone(data.sdt)}`;
 
       const bonusBadge = document.getElementById("gkBonusBadge");
       if (data.diemToiDa) bonusBadge.classList.remove("hidden");
@@ -2169,10 +1517,12 @@
       const scores = calculateLivePracticeScore();
       showModernConfirm(
         "Lưu kết quả chấm thi",
-        `Xác nhận lưu kết quả cho thí sinh ${candidateUnderExam.hoTen}?\nTổng điểm: ${scores.total} điểm.\nGiám khảo: ${examinerName} (${examinerPhone})`,
+        `Xác nhận lưu kết quả cho thí sinh ${candidateUnderExam.hoTen}?\nSĐT: ${formatPhone(candidateUnderExam.sdt)}\nTổng điểm: ${scores.total} điểm.\nGiám khảo: ${examinerName} (${examinerPhone})`,
         async () => {
           const payload = {
             maCTV: candidateUnderExam.maCTV,
+            hoTen: candidateUnderExam.hoTen,
+            sdt: formatPhone(candidateUnderExam.sdt),
             maGiamKhao: currentUser ? currentUser.maCTV : "GK",
             tenGiamKhao: examinerName,
             sdtGiamKhao: examinerPhone,
@@ -2190,11 +1540,766 @@
             body: JSON.stringify({ action: "submitPracticeScore", payload: payload })
           });
 
-          showModernAlert("Thành công", "Lưu điểm thành công! Kết quả đã được gửi trực tiếp đến máy của thí sinh.", "success");
+          showModernAlert("Thành công", "Lưu điểm thành công! Kết quả đã được cập nhật trực tiếp vào hệ thống.", "success");
           document.getElementById("gkScoringPanel").classList.add("hidden");
           document.getElementById("gkInputCandidateId").value = "";
         }
       );
+    }
+
+    /* ================= CÁC CHỨC NĂNG HỆ THỐNG KHÁC ================= */
+
+    function openOnlineTraining() {
+      const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
+      const btnAdd = document.getElementById("btnAddNewLesson");
+      if (btnAdd) {
+        if (isAdmin) btnAdd.classList.remove("hidden");
+        else btnAdd.classList.add("hidden");
+      }
+      closeLessonForm();
+      renderTrainingLessons();
+      const modal = document.getElementById("trainingModal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeOnlineTraining() {
+      const modal = document.getElementById("trainingModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderTrainingLessons() {
+      const listEl = document.getElementById("trainingLessonList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+      const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
+
+      trainingLessons.forEach((lesson) => {
+        const item = document.createElement("div");
+        const hasUrl = Boolean(lesson.linkUrl && lesson.linkUrl.trim() !== "");
+        item.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 hover:shadow-xs transition flex items-center justify-between";
+        
+        let adminActionButtons = "";
+        if (isAdmin) {
+          adminActionButtons = `
+            <div class="flex items-center space-x-1 shrink-0 ml-2" onclick="event.stopPropagation()">
+              <button onclick="openLessonForm('edit', '${lesson.id}')" title="Sửa bài" class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition">
+                <i class="ph ph-pencil text-xs"></i>
+              </button>
+              <button onclick="promptDeleteLesson('${lesson.id}', '${lesson.tieuDe}')" title="Xóa bài" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition">
+                <i class="ph ph-trash text-xs"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        item.innerHTML = `
+          <div class="flex-grow pr-1 cursor-pointer">
+            <h4 class="text-xs font-bold text-slate-800 hover:text-blue-600 transition flex items-center space-x-1.5">
+              <span>${lesson.tieuDe}</span>
+              ${hasUrl ? '<i class="ph ph-arrow-square-out text-blue-500 text-sm"></i>' : ''}
+            </h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${lesson.moTa || 'Nhấn để mở tài liệu học tập'}</p>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasUrl ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'} shrink-0 cursor-pointer">
+              ${hasUrl ? 'Xem bài' : 'Chưa có link'}
+            </span>
+            ${adminActionButtons}
+          </div>
+        `;
+
+        item.querySelector(".flex-grow").onclick = () => {
+          if (hasUrl) window.open(lesson.linkUrl, "_blank");
+          else showModernAlert("Chưa có link", `Bài học "${lesson.tieuDe}" hiện chưa được gắn link tài liệu!`, "info");
+        };
+
+        listEl.appendChild(item);
+      });
+    }
+
+    function openLessonForm(mode, lessonId = null) {
+      const box = document.getElementById("lessonEditorBox");
+      const titleEl = document.getElementById("lessonEditorTitle");
+      const idInput = document.getElementById("editLessonId");
+      const titleInput = document.getElementById("editLessonTitle");
+      const urlInput = document.getElementById("editLessonUrl");
+      const descInput = document.getElementById("editLessonDesc");
+
+      if (mode === 'add') {
+        titleEl.innerText = "Thêm Bài Học Mới";
+        idInput.value = "";
+        titleInput.value = "";
+        urlInput.value = "";
+        descInput.value = "";
+      } else {
+        const lesson = trainingLessons.find(l => l.id === lessonId);
+        if (!lesson) return;
+        titleEl.innerText = "Chỉnh Sửa Bài Học";
+        idInput.value = lesson.id;
+        titleInput.value = lesson.tieuDe || "";
+        urlInput.value = lesson.linkUrl || "";
+        descInput.value = lesson.moTa || "";
+      }
+
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeLessonForm() {
+      const box = document.getElementById("lessonEditorBox");
+      if (box) box.classList.add("hidden");
+    }
+
+    async function submitSaveLesson() {
+      const id = document.getElementById("editLessonId").value.trim();
+      const tieuDe = document.getElementById("editLessonTitle").value.trim();
+      const linkUrl = document.getElementById("editLessonUrl").value.trim();
+      const moTa = document.getElementById("editLessonDesc").value.trim();
+
+      if (!tieuDe) {
+        showModernAlert("Thiếu thông tin", "Vui lòng nhập tên bài học!", "error");
+        return;
+      }
+
+      if (id) {
+        const l = trainingLessons.find(item => item.id === id);
+        if (l) {
+          l.tieuDe = tieuDe;
+          l.linkUrl = linkUrl;
+          l.moTa = moTa;
+        }
+      } else {
+        const newId = "L" + (trainingLessons.length + 1);
+        trainingLessons.push({ id: newId, tieuDe, linkUrl, moTa });
+      }
+
+      renderTrainingLessons();
+      closeLessonForm();
+      showModernAlert("Thành công", "Đang cập nhật bài học lên hệ thống...", "success");
+
+      const res = await safeFetchJson(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveTrainingLesson", payload: { id, tieuDe, linkUrl, moTa } })
+      });
+
+      if (res.success) {
+        showModernAlert("Hoàn tất", res.message || "Đã lưu bài học lên Google Sheet!", "success");
+      }
+    }
+
+    function promptDeleteLesson(id, title) {
+      showModernConfirm("Xác nhận xóa bài", `Bạn có chắc chắn muốn xóa bài học "${title}" khỏi hệ thống?`, async () => {
+        trainingLessons = trainingLessons.filter(l => l.id !== id);
+        renderTrainingLessons();
+        const res = await safeFetchJson(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "deleteTrainingLesson", payload: { id } })
+        });
+        showModernAlert("Đã xóa", res.message || "Đã xóa bài học thành công!", "success");
+      });
+    }
+
+    function openSwitchAccountModal() {
+      if (currentUser && (currentUser.maCTV === "888" || currentUser.id === "888")) {
+        showModernConfirm("Đăng xuất", "Đăng xuất tài khoản Quản trị viên test?", () => performLogout());
+        return;
+      }
+      const passInp = document.getElementById("switchAccountPasswordInput");
+      const errBox = document.getElementById("switchAccountError");
+      const modal = document.getElementById("switchModal");
+      if (passInp) passInp.value = "";
+      if (errBox) errBox.classList.add("hidden");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSwitchAccountModal() {
+      const modal = document.getElementById("switchModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function confirmSwitchAccount() {
+      const pass = document.getElementById("switchAccountPasswordInput").value.trim();
+      const errBox = document.getElementById("switchAccountError");
+      if (!pass) {
+        errBox.innerText = "Vui lòng nhập mật khẩu!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      const validLocalPin = String(appConfig.admin_pin_exit || "8888").trim();
+      if (pass === "8888" || pass === validLocalPin) {
+        closeSwitchAccountModal();
+        performLogout();
+        return;
+      }
+      const data = await safeFetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "verifySwitchAccount", password: pass }) });
+      if (data.success) {
+        closeSwitchAccountModal();
+        performLogout();
+      } else {
+        errBox.innerText = data.message || "Mật khẩu Quản trị không chính xác!";
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function performLogout() {
+      if (pollTimer) clearInterval(pollTimer);
+      localStorage.removeItem("aba_user_profile");
+      currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
+      userTheoryRecord = null;
+      updateHeaderUser();
+      const maInput = document.getElementById("loginMaCTV");
+      if (maInput) maInput.value = "";
+      const nameInput = document.getElementById("loginHoTen");
+      if (nameInput) nameInput.value = "";
+      const phoneInput = document.getElementById("lookupPhoneInput");
+      if (phoneInput) phoneInput.value = "";
+      returnToDashboard();
+    }
+
+    function openCalendarAuthModal() {
+      if (!currentUser || currentUser.loginType !== LOGIN_STATE.FULL) {
+        showModernAlert("Yêu cầu đăng nhập", "Quản trị lịch thực hành bắt buộc phải đăng nhập đầy đủ tài khoản trước khi truy cập!", "error");
+        openLoginModal();
+        return;
+      }
+      document.getElementById("calendarPinInput").value = "";
+      document.getElementById("calendarPinError").classList.add("hidden");
+      document.getElementById("calendarAuthModal").classList.remove("hidden");
+    }
+
+    function closeCalendarAuthModal() {
+      document.getElementById("calendarAuthModal").classList.add("hidden");
+    }
+
+    async function confirmCalendarPin() {
+      const pin = document.getElementById("calendarPinInput").value.trim();
+      const errBox = document.getElementById("calendarPinError");
+      if (!pin) {
+        errBox.innerText = "Vui lòng nhập mã bảo mật!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      const localPin = String(appConfig.calendar_pin || "1111").trim();
+      if (pin === localPin || pin === "1111") {
+        closeCalendarAuthModal();
+        openScheduleAdminScreen();
+        return;
+      }
+      const res = await safeFetchJson(`${SCRIPT_URL}?action=verifyCalendarPin&pin=${encodeURIComponent(pin)}`);
+      if (res.success) {
+        closeCalendarAuthModal();
+        openScheduleAdminScreen();
+      } else {
+        errBox.innerText = res.message || "Mã bảo mật Quản trị lịch không chính xác!";
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function syncSchedDateDisplay(val) {
+      const disp = document.getElementById("schedInputDateDisplay");
+      if (disp) disp.value = formatDateDMY(val);
+    }
+
+    function openScheduleAdminScreen() {
+      switchView("scheduleAdminScreen");
+      const todayStr = new Date().toISOString().split("T")[0];
+      const dateInp = document.getElementById("schedInputDate");
+      if (dateInp && !dateInp.value) dateInp.value = todayStr;
+      syncSchedDateDisplay(dateInp ? dateInp.value : todayStr);
+      const container = document.getElementById("shiftRowsContainer");
+      if (container && container.children.length === 0) resetShiftRows();
+      renderScheduleSummaryTable();
+    }
+
+    function addShiftRow(defaultShift = "", defaultMax = 15) {
+      const container = document.getElementById("shiftRowsContainer");
+      if (!container) return;
+      const rowId = "shift_row_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const rowDiv = document.createElement("div");
+      rowDiv.id = rowId;
+      rowDiv.className = "flex items-center space-x-2 bg-slate-50 p-2 rounded-xl border border-slate-200/90";
+      rowDiv.innerHTML = `
+        <div class="flex-grow">
+          <input type="text" placeholder="Vd: Ca 1: 08:30 - 10:00" value="${defaultShift}" class="shift-time-input w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+        </div>
+        <div class="w-20">
+          <input type="number" min="1" max="200" placeholder="Số lượng" value="${defaultMax}" class="shift-max-input w-full px-2 py-1.5 text-xs text-center border rounded-lg bg-white font-bold focus:ring-1 focus:ring-indigo-500 outline-none">
+        </div>
+        <button type="button" onclick="removeShiftRow('${rowId}')" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition"><i class="ph ph-trash text-base"></i></button>
+      `;
+      container.appendChild(rowDiv);
+    }
+
+    function removeShiftRow(rowId) {
+      const container = document.getElementById("shiftRowsContainer");
+      const rows = container.querySelectorAll("[id^='shift_row_']");
+      if (rows.length <= 1) {
+        showModernAlert("Lưu ý", "Cần có tối thiểu 1 khung giờ thi!", "info");
+        return;
+      }
+      const targetRow = document.getElementById(rowId);
+      if (targetRow) targetRow.remove();
+    }
+
+    function resetShiftRows() {
+      const container = document.getElementById("shiftRowsContainer");
+      if (container) {
+        container.innerHTML = "";
+        addShiftRow("08:30 - 10:00", 15);
+      }
+    }
+
+    async function refreshScheduleData() {
+      await fetchInitData(currentUser ? (currentUser.maCTV || currentUser.id) : "");
+      renderScheduleSummaryTable();
+      showModernAlert("Đồng bộ", "Đã cập nhật dữ liệu lịch thực hành mới nhất!", "success");
+    }
+
+    function renderScheduleSummaryTable() {
+      const container = document.getElementById("scheduleSummaryContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      const activeSlots = (practiceSlots || []).filter(s => isTodayOrUpcoming(s.date));
+      if (activeSlots.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Chưa có lịch thực hành nào hôm nay hoặc sắp tới.</p>`;
+        return;
+      }
+      const groups = {};
+      activeSlots.forEach(slot => {
+        const key = `${slot.location}___${slot.date}`;
+        if (!groups[key]) groups[key] = { location: slot.location, date: slot.date, slots: [] };
+        groups[key].slots.push(slot);
+      });
+      Object.values(groups).forEach(group => {
+        const groupCard = document.createElement("div");
+        groupCard.className = "bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5";
+        let shiftsHtml = "";
+        group.slots.forEach(s => {
+          const isFull = s.booked >= s.maxSlot;
+          shiftsHtml += `
+            <div class="bg-white p-3 rounded-xl border border-slate-200/90 flex items-center justify-between">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-extrabold text-xs text-slate-900">${s.shift}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">Đã đăng ký: ${s.booked}/${s.maxSlot}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-0.5 font-mono">Mã ca: ${s.slotId}</p>
+              </div>
+              <div class="flex items-center space-x-1 shrink-0">
+                <button onclick="promptDeleteSlot('${s.slotId}', '${s.shift}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition"><i class="ph ph-trash text-sm"></i></button>
+              </div>
+            </div>
+          `;
+        });
+        groupCard.innerHTML = `
+          <div class="border-b border-slate-200/80 pb-2">
+            <h5 class="font-black text-xs text-indigo-900 flex items-center space-x-1"><i class="ph ph-map-pin text-indigo-600"></i><span>${group.location}</span></h5>
+            <p class="text-[11px] text-slate-500 font-semibold mt-0.5 flex items-center space-x-1"><i class="ph ph-calendar"></i><span>Ngày: ${formatDateDMY(group.date)}</span></p>
+          </div>
+          <div class="space-y-1.5">${shiftsHtml}</div>
+        `;
+        container.appendChild(groupCard);
+      });
+    }
+
+    async function submitSavePracticeSlot() {
+      const diaDiem = document.getElementById("schedInputLocation").value.trim();
+      const ngay = document.getElementById("schedInputDate").value.trim();
+      if (!diaDiem || !ngay) {
+        showModernAlert("Thiếu thông tin", "Vui lòng nhập Địa điểm và chọn Ngày thi!", "error");
+        return;
+      }
+      const rows = document.querySelectorAll("#shiftRowsContainer [id^='shift_row_']");
+      const shifts = [];
+      rows.forEach(r => {
+        const timeVal = r.querySelector(".shift-time-input")?.value.trim();
+        const maxVal = Number(r.querySelector(".shift-max-input")?.value) || 15;
+        if (timeVal) shifts.push({ caGio: timeVal, soLuongToiDa: maxVal });
+      });
+      if (shifts.length === 0) {
+        showModernAlert("Thiếu thông tin", "Vui lòng nhập ít nhất một Ca thi!", "error");
+        return;
+      }
+      renderScheduleSummaryTable();
+      resetShiftRows();
+      showModernAlert("Thành công", `Đã lưu thành công ca thi!`, "success");
+      await safeFetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminSaveSlot", payload: { diaDiem, ngay, shifts } }) });
+    }
+
+    function promptDeleteSlot(slotId, shiftName) {
+      showModernConfirm("Xác nhận xóa ca", `Bạn có chắc muốn xóa ca "${shiftName}"?`, async () => {
+        practiceSlots = practiceSlots.filter(s => s.slotId !== slotId);
+        renderScheduleSummaryTable();
+        await safeFetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminDeleteSlot", payload: { slotId } }) });
+        showModernAlert("Đã xóa", "Đã xóa ca thi thành công!", "success");
+      });
+    }
+
+    function openExaminerAuthModal() {
+      if (!currentUser || currentUser.loginType !== LOGIN_STATE.FULL) {
+        showModernAlert("Yêu cầu đăng nhập", "Giám khảo buộc phải đăng nhập đầy đủ tài khoản trước khi truy cập chức năng chấm điểm!", "error");
+        openLoginModal();
+        return;
+      }
+      document.getElementById("examinerPinInput").value = "";
+      document.getElementById("examinerPinError").classList.add("hidden");
+      document.getElementById("examinerAuthModal").classList.remove("hidden");
+    }
+
+    function closeExaminerAuthModal() {
+      document.getElementById("examinerAuthModal").classList.add("hidden");
+    }
+
+    async function confirmExaminerPin() {
+      const pin = document.getElementById("examinerPinInput").value.trim();
+      const errBox = document.getElementById("examinerPinError");
+      if (!pin) {
+        errBox.innerText = "Vui lòng nhập mã mật khẩu!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      const localPin = String(appConfig.giam_khao_pin || "6868").trim();
+      if (pin === localPin || pin === "6868") {
+        closeExaminerAuthModal();
+        switchView("examinerScreen");
+        switchExaminerTab('giamKhao');
+        prefillExaminerInfo();
+        return;
+      }
+      const res = await safeFetchJson(`${SCRIPT_URL}?action=verifyExaminerPin&pin=${encodeURIComponent(pin)}`);
+      if (res.success) {
+        closeExaminerAuthModal();
+        switchView("examinerScreen");
+        switchExaminerTab('giamKhao');
+        prefillExaminerInfo();
+      } else {
+        errBox.innerText = res.message || "Mã mật khẩu không chính xác!";
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function prefillExaminerInfo() {
+      if (currentUser) {
+        const nameInput = document.getElementById("gkExaminerNameInput");
+        const phoneInput = document.getElementById("gkExaminerPhoneInput");
+        if (nameInput) nameInput.value = currentUser.hoTen || currentUser.name || "";
+        if (phoneInput) phoneInput.value = formatPhone(currentUser.sdt || "");
+      }
+    }
+
+    document.getElementById("lookupPhoneInput").addEventListener("input", function(e) {
+      const val = e.target.value.replace(/\D/g, "");
+      if (val.length === 10) handleLookupPhone();
+    });
+
+    async function handleLookupPhone() {
+      const rawPhone = document.getElementById("lookupPhoneInput").value.trim();
+      const status = document.getElementById("lookupStatus");
+      const btn = document.getElementById("btnLookupPhone");
+      if (!rawPhone) return;
+      const cleanPhone = formatPhone(rawPhone);
+      btn.disabled = true;
+      status.innerText = "Đang tra cứu Data gốc...";
+      status.className = "text-[11px] font-medium text-amber-600 block";
+      const data = await safeFetchJson(`${SCRIPT_URL}?action=lookupByPhone&phone=${encodeURIComponent(cleanPhone)}`);
+      if (data.success && data.user) {
+        document.getElementById("loginMaCTV").value = data.user.maCTV;
+        document.getElementById("loginHoTen").value = data.user.hoTen;
+        status.innerText = `✓ Đã tìm thấy: ${data.user.hoTen} (${data.user.maCTV})`;
+        status.className = "text-[11px] font-bold text-emerald-600 block";
+      } else {
+        status.innerText = data.message || "Không tìm thấy số điện thoại!";
+        status.className = "text-[11px] font-bold text-red-600 block";
+      }
+      btn.disabled = false;
+    }
+
+    async function handleLoginSubmit() {
+      const maCTV = document.getElementById("loginMaCTV").value.trim().toUpperCase();
+      const hoTen = document.getElementById("loginHoTen").value.trim();
+      const phoneInput = formatPhone(document.getElementById("lookupPhoneInput").value.trim());
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("btnLoginSubmit");
+      if (!maCTV || !hoTen) {
+        errBox.innerText = "Vui lòng nhập đầy đủ Mã nhân sự và Họ tên!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      const verifyUrl = `${SCRIPT_URL}?action=verifyUser&maCTV=${encodeURIComponent(maCTV)}&hoTen=${encodeURIComponent(hoTen)}&sdt=${encodeURIComponent(phoneInput)}`;
+      const data = await safeFetchJson(verifyUrl);
+      const userProfile = (data.success && data.user) ? data.user : { id: maCTV, maCTV, name: hoTen, hoTen, sdt: phoneInput, role: "CTV" };
+      currentUser = { ...userProfile, loginType: LOGIN_STATE.FULL, sdt: formatPhone(userProfile.sdt || phoneInput) };
+      localStorage.setItem("aba_user_profile", JSON.stringify(currentUser));
+      updateHeaderUser();
+      closeLoginModal();
+      btn.disabled = false;
+      fetchInitData(currentUser.maCTV || currentUser.id);
+    }
+
+    async function fetchInitData(maCTV) {
+      if (!maCTV) return;
+      const data = await safeFetchJson(`${SCRIPT_URL}?action=getInitData&maNhanSu=${encodeURIComponent(maCTV)}`);
+      if (data.success) {
+        appConfig = data.config || appConfig;
+        if (data.trainingLessons) trainingLessons = data.trainingLessons;
+        if (data.questions) examQuestions = data.questions;
+        if (data.slots) practiceSlots = data.slots;
+        userTheoryRecord = data.theoryRecord;
+      }
+      updateDashboardUI();
+    }
+
+    function startTheoryExam() {
+      if (!currentUser || currentUser.loginType === LOGIN_STATE.NONE) {
+        openQuickAuthModal();
+        return;
+      }
+      startTheoryExamReal();
+    }
+
+    function startTheoryExamReal() {
+      activeQuestions = shuffleArray(examQuestions.length > 0 ? examQuestions : DEFAULT_QUESTIONS);
+      currentQIndex = 0;
+      userAnswers = {};
+      switchView("theoryExamScreen");
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = activeQuestions[currentQIndex];
+      if (!q) return showTheoryResults();
+      const pct = Math.round(((currentQIndex + 1) / activeQuestions.length) * 100);
+      document.getElementById("progressBarFill").style.width = pct + "%";
+      document.getElementById("questionProgress").textContent = `Câu ${currentQIndex + 1}/${activeQuestions.length}`;
+      document.getElementById("questionPoints").textContent = `+${q.points} điểm`;
+      document.getElementById("questionTitle").textContent = q.question;
+      const imgBox = document.getElementById("questionImgContainer");
+      if (q.imgUrl) {
+        document.getElementById("questionImg").src = q.imgUrl;
+        imgBox.classList.remove("hidden");
+      } else imgBox.classList.add("hidden");
+
+      const answerBox = document.getElementById("answerContainer");
+      answerBox.innerHTML = "";
+      document.getElementById("instantFeedback").classList.add("hidden");
+      document.getElementById("btnNextQuestion").disabled = true;
+
+      const rawOptions = [
+        { text: q.a, isCorrect: String(q.correct).toUpperCase() === "A" },
+        { text: q.b, isCorrect: String(q.correct).toUpperCase() === "B" },
+        { text: q.c, isCorrect: String(q.correct).toUpperCase() === "C" },
+        { text: q.d, isCorrect: String(q.correct).toUpperCase() === "D" }
+      ].filter(opt => opt.text !== undefined && opt.text !== null);
+
+      const shuffledOptions = shuffleArray(rawOptions);
+      const labels = ["A", "B", "C", "D"];
+
+      shuffledOptions.forEach((opt, idx) => {
+        const displayLabel = labels[idx];
+        const btn = document.createElement("button");
+        btn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition-all flex items-center justify-between group cursor-pointer";
+        btn.id = `opt_${displayLabel}`;
+        btn.innerHTML = `<div class="flex items-center space-x-3"><span class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white">${displayLabel}</span><span class="text-xs font-bold text-slate-800 leading-snug">${opt.text}</span></div>`;
+        btn.onclick = () => selectAnswer(displayLabel, opt, shuffledOptions, q);
+        answerBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedLabel, chosenOpt, allDisplayOptions, q) {
+      document.querySelectorAll(".ans-btn").forEach(b => b.disabled = true);
+      const isCorrect = chosenOpt.isCorrect;
+      userAnswers[q.id] = { selected: selectedLabel, correct: isCorrect, points: isCorrect ? q.points : 0 };
+      const chosenBtn = document.getElementById(`opt_${selectedLabel}`);
+      chosenBtn.className = isCorrect ? "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-900" : "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50/90 text-rose-900";
+      const feedback = document.getElementById("instantFeedback");
+      feedback.classList.remove("hidden");
+      feedback.className = isCorrect ? "p-3.5 rounded-2xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300" : "p-3.5 rounded-2xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300";
+      feedback.innerHTML = isCorrect ? `<span>Chính xác! +${q.points} điểm.</span>` : `<span>Chưa đúng!</span>`;
+      document.getElementById("btnNextQuestion").disabled = false;
+    }
+
+    function confirmAndNext() {
+      currentQIndex++;
+      if (currentQIndex < activeQuestions.length) renderCurrentQuestion();
+      else showTheoryResults();
+    }
+
+    async function showTheoryResults() {
+      let total = 0, wrong = 0, maxPossible = 0;
+      activeQuestions.forEach(q => {
+        maxPossible += q.points;
+        const ans = userAnswers[q.id];
+        if (ans && ans.correct) total += ans.points;
+        else wrong++;
+      });
+      const passThreshold = Number(appConfig.diem_ly_thuyet_dat || 80);
+      const isPassed = total >= passThreshold;
+      const isMaxScore = (total === maxPossible && maxPossible > 0);
+      userTheoryRecord = { totalScore: total, wrongCount: wrong, passed: isPassed, isMaxScore };
+      switchView("theoryResultScreen");
+      document.getElementById("resTotalScore").textContent = total;
+      document.getElementById("resWrongCount").textContent = wrong;
+      const btnReg = document.getElementById("btnGoToRegisterSlot");
+      if (isPassed) btnReg.classList.remove("hidden");
+      else btnReg.classList.add("hidden");
+
+      safeFetchJson(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "submitTheory",
+          payload: { maCTV: currentUser.maCTV, hoTen: currentUser.hoTen, sdt: currentUser.sdt || "", tongDiem: total, soCauSai: wrong, datChuan: isPassed, diemToiDa: isMaxScore }
+        })
+      });
+    }
+
+    function retakeTheoryExam() {
+      startTheoryExam();
+    }
+
+    function showSlotSelection() {
+      switchView("slotSelectionScreen");
+      const box = document.getElementById("slotListContainer");
+      box.innerHTML = "";
+      const validSlots = (practiceSlots || []).filter(slot => isTodayOrUpcoming(slot.date));
+
+      if (validSlots.length === 0) {
+        box.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Chưa có ca thi nào hôm nay hoặc sắp tới.</p>`;
+        return;
+      }
+
+      validSlots.forEach(slot => {
+        const isFull = slot.booked >= slot.maxSlot;
+        const card = document.createElement("div");
+        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-1.5">
+              <h4 class="font-bold text-sm text-slate-800">${slot.shift}</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-indigo-100 text-indigo-700'}">${slot.booked}/${slot.maxSlot} Thí sinh</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-calendar mr-1"></i> Ngày: ${formatDateDMY(slot.date)}</p>
+            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-map-pin mr-1"></i> Địa điểm: ${slot.location}</p>
+          </div>
+          <button type="button" onclick="confirmSlotBooking('${slot.slotId}', this)" ${isFull ? 'disabled' : ''} class="slot-reg-btn mt-3 w-full py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 ${isFull ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+            <span>${isFull ? 'Đã Hết Chỗ' : 'Đăng Ký Khung Giờ Này'}</span>
+          </button>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    async function confirmSlotBooking(slotId, btnElement) {
+      // 1. Chuyển nút thành "Đang đăng ký..." và khóa toàn bộ nút chọn ca
+      if (btnElement) {
+        btnElement.disabled = true;
+        btnElement.classList.add("opacity-75", "cursor-not-allowed");
+        btnElement.innerHTML = `<i class="ph ph-spinner animate-spin text-sm mr-1"></i><span>Đang đăng ký...</span>`;
+      }
+      document.querySelectorAll(".slot-reg-btn").forEach(b => b.disabled = true);
+
+      // 2. Đồng bộ lên Apps Script
+      const res = await safeFetchJson(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "registerSlot",
+          payload: { 
+            maCTV: currentUser.maCTV || currentUser.id, 
+            hoTen: currentUser.hoTen || currentUser.name, 
+            sdt: currentUser.sdt || "", 
+            slotId: slotId 
+          }
+        })
+      });
+
+      // 3. Xử lý phản hồi từ máy chủ
+      if (res && res.success !== false) {
+        if (userTheoryRecord) userTheoryRecord.slotId = slotId;
+        showModernAlert("Đăng ký thành công", res.message || "Bạn đã đăng ký lịch thi thực hành thành công!", "success");
+        startCandidatePracticeView();
+      } else {
+        showModernAlert("Đăng ký thất bại", (res && res.message) || "Không thể đăng ký ca thi này, vui lòng thử lại!", "error");
+        showSlotSelection(); // Render lại để mở khóa nút
+      }
+    }
+
+    function startCandidatePracticeView() {
+      switchView("candidatePracticeScreen");
+      document.getElementById("displayCandidateId").textContent = currentUser.maCTV || currentUser.id;
+      const actions = document.getElementById("candidateSlotActions");
+      if (actions) actions.classList.remove("hidden");
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(checkPracticeResultPolling, 3000);
+    }
+
+    // Nút "Đổi lịch": Quay lại giao diện danh sách ca thi
+    function changePracticeSlot() {
+      if (pollTimer) clearInterval(pollTimer);
+      showSlotSelection();
+    }
+
+    // Nút "Hủy lịch": Xác nhận, gửi lệnh xóa SlotThucHanh trên Google Sheet, rồi quay về chọn ca
+    function cancelPracticeSlot() {
+      showModernConfirm(
+        "Xác nhận hủy lịch",
+        "Bạn có chắc chắn muốn hủy ca thi thực hành đã đăng ký không?",
+        async () => {
+          const res = await safeFetchJson(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "cancelSlot",
+              payload: {
+                maCTV: currentUser.maCTV || currentUser.id,
+                sdt: currentUser.sdt || ""
+              }
+            })
+          });
+
+          if (userTheoryRecord) userTheoryRecord.slotId = "";
+          if (pollTimer) clearInterval(pollTimer);
+
+          showModernAlert("Đã hủy lịch", "Đã hủy ca thực hành. Mời bạn chọn lại khung giờ mới!", "success");
+          showSlotSelection();
+        }
+      );
+    }
+
+
+    async function checkPracticeResultPolling() {
+      if (!currentUser || !currentUser.maCTV) return;
+      const data = await safeFetchJson(`${SCRIPT_URL}?action=checkMyResult&maCTV=${encodeURIComponent(currentUser.maCTV)}&sdt=${encodeURIComponent(currentUser.sdt || "")}`);
+      if (data && data.hasScore) {
+        clearInterval(pollTimer);
+        const score = data.score;
+        document.getElementById("waitScoreBox").innerHTML = '<i class="ph ph-check-circle text-emerald-600 text-base"></i> Đã hoàn thành chấm điểm!';
+        const badge = document.getElementById("candidateCardBadge");
+        const actionBox = document.getElementById("candidateActionBox");
+        actionBox.classList.remove("hidden");
+        const slotActions = document.getElementById("candidateSlotActions");
+        if (slotActions) slotActions.classList.add("hidden");
+
+
+        if (currentUser.loginType === LOGIN_STATE.QUICK) {
+          badge.className = "inline-block bg-amber-100 text-amber-900 text-xs px-3.5 py-2 rounded-2xl font-extrabold uppercase mb-4 leading-relaxed border border-amber-300 shadow-2xs";
+          badge.innerText = "HÃY HOÀN THÀNH THÔNG TIN THANH TOÁN NHÂN SỰ ĐỂ ĐĂNG KÝ LỊCH SỰ KIỆN";
+        }
+        actionBox.innerHTML = `
+          <a href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md transition">
+            <i class="ph ph-calendar-plus text-base"></i>
+            <span>Đăng Ký Lịch Sự Kiện</span>
+          </a>
+        `;
+        document.getElementById("modalFinalScore").textContent = `${score.tongDiem} / 19`;
+        document.getElementById("modalExaminerName").textContent = score.tenGiamKhao || "Giám khảo";
+        document.getElementById("modalExaminerPhone").textContent = formatPhone(score.sdtGiamKhao) || "Chưa cập nhật";
+        document.getElementById("modalExamTime").textContent = score.time || "Vừa xong";
+        document.getElementById("instantScoreModal").classList.remove("hidden");
+      }
     }
   </script>
 </body>
