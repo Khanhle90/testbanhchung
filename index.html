@@ -42,9 +42,9 @@
 
     <div class="flex items-center space-x-1 sm:space-x-1.5">
       <!-- Thẻ tên nhân sự -->
-      <div id="userBadgeCard" class="flex items-center space-x-1.5 bg-slate-50 border border-slate-200 px-2.5 sm:px-3 py-1.5 rounded-full shadow-2xs">
+      <div id="userBadgeCard" onclick="openLoginModal()" class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 border border-slate-200 px-2.5 sm:px-3 py-1.5 rounded-full shadow-2xs hover:bg-slate-100 transition">
         <i class="ph ph-user text-slate-500 text-sm sm:text-base"></i>
-        <span id="headerUserName" class="text-xs sm:text-sm font-semibold text-slate-800 truncate max-w-[100px] sm:max-w-[150px]">Chưa đăng nhập</span>
+        <span id="headerUserName" class="text-xs sm:text-sm font-semibold text-slate-800 truncate max-w-[120px] sm:max-w-[160px]">Chưa đăng nhập</span>
       </div>
 
       <!-- Icon Quyển lịch: Quản lý Lịch thực hành (Mã 1111) -->
@@ -113,7 +113,7 @@
           <i class="ph ph-caret-right text-slate-400 text-lg group-hover:translate-x-1 transition-transform"></i>
         </div>
 
-        <!-- 3. Test Thực hành (Tự động mở khóa khi đạt điểm) -->
+        <!-- 3. Test Thực hành -->
         <div id="practiceCard" onclick="handlePracticeClick()" class="bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-300 shadow-xs transition flex items-center justify-between opacity-70 cursor-not-allowed">
           <div class="flex items-center space-x-3.5">
             <div id="practiceIconBox" class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl">
@@ -139,7 +139,7 @@
       </div>
     </section>
 
-    <!-- 1. MÀN HÌNH THI LÝ THUYẾT (GIAO DIỆN HIỆN ĐẠI, BẮT MẮT) -->
+    <!-- 1. MÀN HÌNH THI LÝ THUYẾT -->
     <section id="theoryExamScreen" class="hidden flex-col justify-between min-h-[calc(100vh-6.5rem)]">
       <div class="space-y-3">
         <div class="flex items-center justify-between">
@@ -212,7 +212,7 @@
       </div>
     </section>
 
-    <!-- 3. MÀN HÌNH CHỌN LỊCH THI THỰC HÀNH (THÍ SINH ĐĂNG KÝ) -->
+    <!-- 3. MÀN HÌNH CHỌN LỊCH THI THỰC HÀNH -->
     <section id="slotSelectionScreen" class="hidden space-y-3">
       <div class="flex justify-between items-center mb-1">
         <button onclick="returnToDashboard()" class="text-xs text-indigo-600 font-bold flex items-center space-x-1 hover:underline">
@@ -235,21 +235,22 @@
         </button>
       </div>
       <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-        <span class="inline-block bg-indigo-100 text-indigo-700 text-xs px-3 py-1 rounded-full font-bold uppercase mb-4">
-          Thẻ Dự Thi Thực Hành
+        <span id="candidateCardBadge" class="inline-block bg-indigo-100 text-indigo-700 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase mb-4 leading-relaxed transition-all">
+          THẺ DỰ THI THỰC HÀNH
         </span>
-        <p class="text-xs text-slate-500 font-medium">Mã Số Thí Sinh Của Bạn</p>
+        <p id="candidateCardSubtext" class="text-xs text-slate-500 font-medium">Mã Số Thí Sinh Của Bạn</p>
         <div id="displayCandidateId" class="text-4xl font-extrabold tracking-widest text-slate-900 my-4 py-3.5 bg-slate-50 rounded-2xl border-2 border-dashed border-indigo-300">
           CTV001
         </div>
-        <p class="text-xs text-slate-500 leading-relaxed mb-4 font-medium">
+        <p id="candidateCardInstruction" class="text-xs text-slate-500 leading-relaxed mb-4 font-medium">
           Đưa màn hình này cho Giám khảo tại bàn thi để tiến hành chấm điểm bài thi.
         </p>
 
-        <div class="border-t pt-4">
+        <div class="border-t pt-4 space-y-3">
           <div id="waitScoreBox" class="flex items-center justify-center gap-2 text-xs text-amber-600 font-bold">
             <i class="ph ph-spinner animate-spin text-base"></i> Đang chờ giám khảo chấm điểm...
           </div>
+          <div id="candidateActionBox" class="hidden space-y-2 pt-1"></div>
         </div>
       </div>
     </section>
@@ -269,7 +270,7 @@
       <div id="gkSearchBox" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <label class="block text-xs font-bold text-slate-600 mb-1">Nhập mã thí sinh cần chấm</label>
         <div class="flex gap-2">
-          <input type="text" id="gkInputCandidateId" placeholder="Ví dụ: C2634, C5487..." class="flex-grow px-3 py-2 border rounded-xl text-sm uppercase font-bold outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+          <input type="text" id="gkInputCandidateId" placeholder="Ví dụ: C5487, CTV001..." class="flex-grow px-3 py-2 border rounded-xl text-sm uppercase font-bold outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
           <button onclick="gkFindCandidate()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs">Xác nhận</button>
         </div>
       </div>
@@ -297,7 +298,6 @@
         </div>
 
         <form id="practiceScoreForm" class="space-y-2 text-xs pt-1">
-          <!-- 1. Ngoại hình: 0, 1, 2 -->
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Ngoại hình</span>
             <div class="flex gap-1.5 radio-pill">
@@ -307,7 +307,6 @@
             </div>
           </div>
 
-          <!-- 2. Tác phong: 0, 1, 2 -->
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Tác phong</span>
             <div class="flex gap-1.5 radio-pill">
@@ -317,7 +316,6 @@
             </div>
           </div>
 
-          <!-- 3. Gói bánh: 2, 4, 6 -->
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Gói bánh</span>
             <div class="flex gap-1.5 radio-pill">
@@ -327,7 +325,6 @@
             </div>
           </div>
 
-          <!-- 4. Buộc lạt: 0, 1, 2 (ĐỒNG BỘ HOÀN TOÀN NGANG CẤP) -->
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Buộc lạt</span>
             <div class="flex gap-1.5 radio-pill">
@@ -337,7 +334,6 @@
             </div>
           </div>
 
-          <!-- 5. Thuyết minh: 2, 4, 6 -->
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Thuyết minh</span>
             <div class="flex gap-1.5 radio-pill">
@@ -360,7 +356,7 @@
       </div>
     </section>
 
-    <!-- 6. MÀN HÌNH BỐ TRÍ & QUẢN LÝ LỊCH THỰC HÀNH (MÃ 1111) -->
+    <!-- 6. MÀN HÌNH BỐ TRÍ & QUẢN LÝ LỊCH THỰC HÀNH -->
     <section id="scheduleAdminScreen" class="hidden space-y-3.5">
       <div class="flex justify-between items-center border-b pb-2">
         <div class="flex items-center space-x-1.5 text-indigo-700 font-bold text-sm">
@@ -372,7 +368,6 @@
         </button>
       </div>
 
-      <!-- Form Bố trí ca thi mới -->
       <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
         <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center space-x-1">
           <i class="ph ph-plus-circle text-indigo-600 text-base"></i>
@@ -394,7 +389,6 @@
             </div>
           </div>
 
-          <!-- Danh sách nhiều Ca / Khung giờ trong ngày -->
           <div class="pt-1 space-y-1.5">
             <div class="flex justify-between items-center">
               <label class="block text-[11px] font-bold text-slate-700">Thời gian và số lượng tối đa mỗi ca<span class="text-red-500">*</span></label>
@@ -414,7 +408,6 @@
         </div>
       </div>
 
-      <!-- Bảng tổng hợp các lịch và ca thi -->
       <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center space-x-1">
@@ -433,7 +426,47 @@
 
   </main>
 
-  <!-- ================= MODAL XÁC THỰC QUẢN TRỊ LỊCH (MÃ 1111) ================= -->
+  <!-- ================= MODAL ĐỊNH DANH THÔNG TIN THÍ SINH ================= -->
+  <div id="quickAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div class="flex items-center space-x-2 text-indigo-700 font-bold">
+          <i class="ph ph-user-focus text-2xl"></i>
+          <span class="text-base">Định Danh Thông Tin Thí Sinh</span>
+        </div>
+        <button onclick="closeQuickAuthModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-600 bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200 leading-relaxed font-medium">
+        Nhập Họ và tên và Số điện thoại để hệ thống khởi tạo mã thí sinh và ghi nhận kết quả thi của bạn.
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên <span class="text-red-500">*</span></label>
+          <input type="text" id="quickHoTen" placeholder="Nhập đầy đủ Họ và tên" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Số điện thoại <span class="text-red-500">*</span></label>
+          <input type="tel" id="quickSdt" placeholder="Nhập Số điện thoại (Ví dụ: 0389975487)" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium bg-white">
+        </div>
+        <div id="quickAuthError" class="text-xs text-red-600 font-bold hidden"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="submitQuickAuth()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold shadow-xs transition">
+          Xác Nhận & Làm Bài
+        </button>
+        <button onclick="closeQuickAuthModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs py-2.5 rounded-xl font-bold transition">
+          Hủy Bỏ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL XÁC THỰC QUẢN TRỊ LỊCH ================= -->
   <div id="calendarAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
       <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
@@ -484,7 +517,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL TẬP HUẤN ONLINE (CRUD BÀI HỌC) ================= -->
+  <!-- ================= MODAL TẬP HUẤN ONLINE ================= -->
   <div id="trainingModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -539,22 +572,27 @@
     </div>
   </div>
 
-  <!-- ================= MODAL XÁC THỰC GIÁM KHẢO (Ô B5 SHEET CAUHINH) ================= -->
+  <!-- ================= MODAL XÁC THỰC GIÁM KHẢO ================= -->
   <div id="examinerAuthModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-      <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b pb-2">
-        <i class="ph ph-magnifying-glass text-2xl font-bold"></i>
-        <span class="text-base">Xác Thực Quyền Giám Khảo</span>
+      <div class="flex items-center justify-between border-b pb-2">
+        <div class="flex items-center space-x-2 text-indigo-700 font-bold">
+          <i class="ph ph-magnifying-glass text-2xl font-bold"></i>
+          <span class="text-base">Xác Thực Quyền Giám Khảo</span>
+        </div>
+        <button onclick="closeExaminerAuthModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="ph ph-x text-lg"></i>
+        </button>
       </div>
       
       <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200 leading-relaxed">
         <p class="font-bold text-slate-800">Khu vực dành riêng cho Giám khảo chấm thi.</p>
-        <p class="text-slate-500 mt-1">Vui lòng nhập mã bảo mật để mở chức năng chấm điểm:</p>
+        <p class="text-slate-500 mt-1">Giám khảo buộc phải đăng nhập tài khoản đầy đủ trên hệ thống.</p>
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Mã bảo mật Giám khảo:</label>
-        <input type="password" id="examinerPinInput" placeholder="Nhập mã bảo mật..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+        <input type="password" id="examinerPinInput" placeholder="Nhập mã bảo mật (6868)..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
         <div id="examinerPinError" class="text-xs text-red-600 font-bold mt-1.5 hidden"></div>
       </div>
 
@@ -570,8 +608,12 @@
   </div>
 
   <!-- ================= MODAL ĐĂNG NHẬP ================= -->
-  <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl max-h-[95vh] overflow-y-auto custom-scroll">
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl max-h-[95vh] overflow-y-auto custom-scroll relative">
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1 rounded-full transition">
+        <i class="ph ph-x text-xl"></i>
+      </button>
+
       <div class="text-center mb-4">
         <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl font-bold">
           <i class="ph ph-shield-check text-3xl"></i>
@@ -599,7 +641,6 @@
             <i class="ph ph-pencil-simple-line text-sm"></i>
             <span>Mở Form Đăng Ký Thông Tin</span>
           </a>
-          <p class="text-[10px] text-indigo-800 italic font-medium">Sau khi điền xong bạn kiểm tra thử, nếu hiện thông tin theo SĐT thì chờ thêm 30-60 giây để hệ thống cập nhật dữ liệu.</p>
         </div>
       </div>
 
@@ -614,7 +655,10 @@
         </div>
         <div id="loginError" class="text-xs text-red-600 hidden font-bold"></div>
         <button onclick="handleLoginSubmit()" id="btnLoginSubmit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-sm shadow-xs flex justify-center items-center space-x-2 transition">
-          <span>Xác Nhận Đăng Nhập</span>
+          <span>Xác Nhận Đăng Nhập Đầy Đủ</span>
+        </button>
+        <button onclick="closeLoginModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+          Từ Chối / Tiếp Tục Không Đăng Nhập
         </button>
       </div>
     </div>
@@ -629,8 +673,8 @@
       </div>
       
       <div class="text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200 font-medium">
-        <p class="font-bold text-slate-800">Hệ thống tự động khóa vĩnh viễn Tên và số điện thoại đã đăng nhập trên máy này.</p>
-        <p class="text-slate-600">Liên hệ Quản trị viên của ABA nếu bắt buộc phải đổi tài khoản trên thiết bị.</p>
+        <p class="font-bold text-slate-800">Hệ thống khóa thông tin đăng nhập trên thiết bị này.</p>
+        <p class="text-slate-600">Liên hệ Quản trị viên nếu bắt buộc phải đổi tài khoản.</p>
       </div>
 
       <div>
@@ -657,7 +701,7 @@
         <i class="ph ph-medal"></i>
       </div>
       <div>
-        <h3 class="font-black text-lg text-slate-900">Kết Quả Thi Thực Hành</h3>
+        <h3 class="font-black text-lg text-slate-900">Chúc Mừng Bạn Đã Hoàn Thành Bài Thi!</h3>
         <p class="text-xs text-slate-500 mt-0.5">Điểm số đã được Giám khảo cập nhật chính thức</p>
       </div>
 
@@ -681,7 +725,13 @@
         </div>
       </div>
 
-      <button onclick="document.getElementById('instantScoreModal').classList.add('hidden')" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-2xl text-xs font-bold transition">
+      <!-- Nút điều hướng đăng ký lịch sự kiện -->
+      <a id="btnPaymentInfoRedirect" href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md">
+        <i class="ph ph-calendar-plus text-base"></i>
+        <span id="btnPaymentInfoText">Đăng ký lịch sự kiện</span>
+      </a>
+
+      <button onclick="document.getElementById('instantScoreModal').classList.add('hidden')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-2xl text-xs font-bold transition">
         Đóng Thông Báo
       </button>
     </div>
@@ -725,6 +775,12 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeqZ5Ky4w3rOND0UrGnZyuIFiVweUFEy7zjpiRWkl6WGgf6mvwpRqrW6u4GAeiGcb3jA/exec";
 
+    const LOGIN_STATE = {
+      NONE: "NONE",    // Đăng nhập không tài khoản
+      QUICK: "QUICK",  // Đăng nhập Rút gọn (chỉ có Họ tên + SĐT)
+      FULL: "FULL"     // Đăng nhập Đầy đủ
+    };
+
     const DEFAULT_LESSONS = [
       { id: "L1", tieuDe: "Bài 1: Văn hóa tác phong và đồng phục chuẩn", linkUrl: "https://youtube.com", moTa: "Tài liệu và hình ảnh quy chuẩn tác phong" },
       { id: "L2", tieuDe: "Bài 2: Kỹ thuật xếp lá dong và gập mép khuôn vuông", linkUrl: "https://youtube.com", moTa: "Video kỹ thuật xếp lá và căn ke góc vuông" },
@@ -758,6 +814,15 @@
     let candidateUnderExam = null;
     let pollTimer = null;
     let confirmCallback = null;
+
+    function formatPhone(phone) {
+      if (!phone) return "";
+      let p = String(phone).trim().replace(/\D/g, "");
+      if (p.length > 0 && !p.startsWith("0")) {
+        p = "0" + p;
+      }
+      return p;
+    }
 
     function showModernAlert(title, message, type = 'info') {
       const modal = document.getElementById("modernAlertModal");
@@ -817,16 +882,13 @@
       }
     }
 
-    // Hàm chuyển đổi ngày sang định dạng dd/mm/yyyy
     function formatDateDMY(dateStr) {
       if (!dateStr) return "";
       const str = String(dateStr).trim();
-      // Xử lý chuỗi dạng yyyy-mm-dd
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
         const [y, m, d] = str.substring(0, 10).split("-");
         return `${d}/${m}/${y}`;
       }
-      // Xử lý đối tượng Date
       const d = new Date(dateStr);
       if (!isNaN(d.getTime())) {
         const day = String(d.getDate()).padStart(2, '0');
@@ -836,6 +898,7 @@
       }
       return str;
     }
+
     function shuffleArray(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -869,28 +932,40 @@
         const saved = localStorage.getItem("aba_user_profile");
         if (saved) {
           currentUser = JSON.parse(saved);
-          updateHeaderUser();
-          document.getElementById("loginModal").classList.add("hidden");
-          fetchInitData(currentUser.maCTV || currentUser.id);
+          if (!currentUser.loginType) {
+            currentUser.loginType = currentUser.sdt ? LOGIN_STATE.FULL : LOGIN_STATE.QUICK;
+          }
         } else {
-          updateHeaderUser();
-          document.getElementById("loginModal").classList.remove("hidden");
+          currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
         }
       } catch (e) {
-        updateHeaderUser();
-        document.getElementById("loginModal").classList.remove("hidden");
+        currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
+      }
+      updateHeaderUser();
+      if (currentUser && currentUser.loginType !== LOGIN_STATE.NONE) {
+        fetchInitData(currentUser.maCTV || currentUser.id);
       }
     }
 
     function updateHeaderUser() {
       const nameSpan = document.getElementById("headerUserName");
-      if (nameSpan) {
-        if (currentUser) {
-          nameSpan.innerText = currentUser.hoTen || currentUser.name || currentUser.maCTV || "Nhân sự";
-        } else {
-          nameSpan.innerText = "Chưa đăng nhập";
-        }
+      if (!nameSpan) return;
+
+      if (!currentUser || currentUser.loginType === LOGIN_STATE.NONE) {
+        nameSpan.innerText = "Chưa đăng nhập";
+      } else if (currentUser.loginType === LOGIN_STATE.QUICK) {
+        nameSpan.innerText = `${currentUser.hoTen || currentUser.name} (Rút gọn)`;
+      } else {
+        nameSpan.innerText = `${currentUser.hoTen || currentUser.name}`;
       }
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
     }
 
     function switchView(viewId) {
@@ -914,12 +989,11 @@
       updateDashboardUI();
     }
 
-    // ================= XỬ LÝ DASHBOARD & KHÓA THỰC HÀNH =================
-
     function updateDashboardUI() {
-      if (!currentUser) return;
-
-      document.getElementById("dashWelcomeName").innerText = `Xin chào, ${currentUser.hoTen || currentUser.name}!`;
+      const isLogged = currentUser && currentUser.loginType !== LOGIN_STATE.NONE;
+      document.getElementById("dashWelcomeName").innerText = isLogged 
+        ? `Xin chào, ${currentUser.hoTen || currentUser.name}!` 
+        : "Xin chào bạn!";
 
       const passScore = Number(appConfig.diem_ly_thuyet_dat || 80);
       if (document.getElementById("passScoreHint")) document.getElementById("passScoreHint").innerText = passScore;
@@ -992,7 +1066,53 @@
       }
     }
 
-    // ================= QUẢN LÝ LỊCH THỰC HÀNH (MÃ 1111) =================
+    function openQuickAuthModal() {
+      document.getElementById("quickHoTen").value = "";
+      document.getElementById("quickSdt").value = "";
+      document.getElementById("quickAuthError").classList.add("hidden");
+      document.getElementById("quickAuthModal").classList.remove("hidden");
+    }
+
+    function closeQuickAuthModal() {
+      document.getElementById("quickAuthModal").classList.add("hidden");
+    }
+
+    function submitQuickAuth() {
+      const hoTen = document.getElementById("quickHoTen").value.trim();
+      const rawSdt = document.getElementById("quickSdt").value.trim();
+      const errBox = document.getElementById("quickAuthError");
+
+      if (!hoTen || !rawSdt) {
+        errBox.innerText = "Vui lòng nhập đầy đủ Họ tên và Số điện thoại!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const cleanSdt = formatPhone(rawSdt);
+      if (cleanSdt.length < 9) {
+        errBox.innerText = "Số điện thoại không hợp lệ!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      const maCTV = "C" + cleanSdt.slice(-4);
+
+      currentUser = {
+        loginType: LOGIN_STATE.QUICK,
+        id: maCTV,
+        maCTV: maCTV,
+        hoTen: hoTen,
+        name: hoTen,
+        sdt: cleanSdt,
+        role: "CTV"
+      };
+
+      localStorage.setItem("aba_user_profile", JSON.stringify(currentUser));
+      updateHeaderUser();
+      closeQuickAuthModal();
+      startTheoryExamReal();
+    }
 
     function openCalendarAuthModal() {
       document.getElementById("calendarPinInput").value = "";
@@ -1033,7 +1153,6 @@
       }
     }
 
-    // Đồng bộ hiển thị chuẩn dd/mm/yyyy lên ô giao diện
     function syncSchedDateDisplay(val) {
       const disp = document.getElementById("schedInputDateDisplay");
       if (disp) disp.value = formatDateDMY(val);
@@ -1063,7 +1182,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Quản lý các dòng Ca / Khung giờ linh hoạt
     function addShiftRow(defaultShift = "", defaultMax = 15) {
       const container = document.getElementById("shiftRowsContainer");
       if (!container) return;
@@ -1122,7 +1240,6 @@
         return;
       }
 
-      // Nhóm các ca theo Địa điểm & Ngày
       const groups = {};
       practiceSlots.forEach(slot => {
         const key = `${slot.location}___${slot.date}`;
@@ -1218,7 +1335,6 @@
         return;
       }
 
-      // Khởi tạo mã ca an toàn trên trình duyệt bằng thời gian hiện tại
       const nowTs = Date.now();
       shifts.forEach((s, idx) => {
         const localSlotId = "SLOT_" + nowTs + "_" + (idx + 1);
@@ -1299,8 +1415,6 @@
         list.innerHTML = `<p class="p-4 text-center text-slate-400 font-medium">Chưa có thí sinh nào đăng ký ca này.</p>`;
       }
     }
-
-    // ================= XỬ LÝ TẬP HUẤN ONLINE (CRUD BÀI HỌC) =================
 
     function openOnlineTraining() {
       const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
@@ -1454,9 +1568,13 @@
       });
     }
 
-    // ================= XỬ LÝ MÃ GIÁM KHẢO (Ô B5 SHEET CAUHINH) =================
-
     function openExaminerAuthModal() {
+      if (!currentUser || currentUser.loginType !== LOGIN_STATE.FULL) {
+        showModernAlert("Yêu cầu đăng nhập", "Giám khảo buộc phải đăng nhập đầy đủ tài khoản trước khi truy cập chức năng chấm điểm!", "error");
+        openLoginModal();
+        return;
+      }
+
       document.getElementById("examinerPinInput").value = "";
       document.getElementById("examinerPinError").classList.add("hidden");
       document.getElementById("examinerAuthModal").classList.remove("hidden");
@@ -1498,15 +1616,13 @@
     }
 
     function prefillExaminerInfo() {
-      if (currentUser && (currentUser.role === "GiamKhao" || currentUser.role === "QuanTri")) {
+      if (currentUser) {
         const nameInput = document.getElementById("gkExaminerNameInput");
         const phoneInput = document.getElementById("gkExaminerPhoneInput");
-        if (nameInput && !nameInput.value) nameInput.value = currentUser.hoTen || currentUser.name || "";
-        if (phoneInput && !phoneInput.value) phoneInput.value = currentUser.sdt || "";
+        if (nameInput) nameInput.value = currentUser.hoTen || currentUser.name || "";
+        if (phoneInput) phoneInput.value = formatPhone(currentUser.sdt || "");
       }
     }
-
-    // ================= XỬ LÝ ĐĂNG NHẬP =================
 
     document.getElementById("lookupPhoneInput").addEventListener("input", function(e) {
       const val = e.target.value.replace(/\D/g, "");
@@ -1514,22 +1630,23 @@
     });
 
     async function handleLookupPhone() {
-      const phone = document.getElementById("lookupPhoneInput").value.trim();
+      const rawPhone = document.getElementById("lookupPhoneInput").value.trim();
       const status = document.getElementById("lookupStatus");
       const btn = document.getElementById("btnLookupPhone");
 
-      if (!phone) {
+      if (!rawPhone) {
         status.innerText = "Vui lòng nhập số điện thoại!";
         status.className = "text-[11px] font-bold text-red-600 block";
         return;
       }
 
+      const cleanPhone = formatPhone(rawPhone);
       btn.disabled = true;
       btn.innerText = "Đang tìm...";
       status.innerText = "Đang tra cứu Data gốc...";
       status.className = "text-[11px] font-medium text-amber-600 block";
 
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=lookupByPhone&phone=${encodeURIComponent(phone)}`);
+      const data = await safeFetchJson(`${SCRIPT_URL}?action=lookupByPhone&phone=${encodeURIComponent(cleanPhone)}`);
 
       if (data.success && data.user) {
         document.getElementById("loginMaCTV").value = data.user.maCTV;
@@ -1548,7 +1665,7 @@
     async function handleLoginSubmit() {
       const maCTV = document.getElementById("loginMaCTV").value.trim().toUpperCase();
       const hoTen = document.getElementById("loginHoTen").value.trim();
-      const phoneInput = document.getElementById("lookupPhoneInput").value.trim();
+      const phoneInput = formatPhone(document.getElementById("lookupPhoneInput").value.trim());
       const errBox = document.getElementById("loginError");
       const btn = document.getElementById("btnLoginSubmit");
 
@@ -1563,12 +1680,16 @@
       btn.innerText = "Đang đối chiếu dữ liệu...";
 
       function completeLogin(userProfile) {
-        currentUser = userProfile;
+        currentUser = {
+          ...userProfile,
+          loginType: LOGIN_STATE.FULL,
+          sdt: formatPhone(userProfile.sdt || phoneInput)
+        };
         localStorage.setItem("aba_user_profile", JSON.stringify(currentUser));
         updateHeaderUser();
-        document.getElementById("loginModal").classList.add("hidden");
+        closeLoginModal();
         btn.disabled = false;
-        btn.innerText = "Xác Nhận Đăng Nhập";
+        btn.innerText = "Xác Nhận Đăng Nhập Đầy Đủ";
         fetchInitData(currentUser.maCTV || currentUser.id);
       }
 
@@ -1591,7 +1712,7 @@
           errBox.innerText = data.message || "Không tìm thấy dữ liệu!";
           errBox.classList.remove("hidden");
           btn.disabled = false;
-          btn.innerText = "Xác Nhận Đăng Nhập";
+          btn.innerText = "Xác Nhận Đăng Nhập Đầy Đủ";
         }
       } catch (err) {
         completeLogin({
@@ -1604,8 +1725,6 @@
         });
       }
     }
-
-    // ================= XỬ LÝ ĐỔI TÀI KHOẢN (PIN 8888) =================
 
     function openSwitchAccountModal() {
       if (currentUser && (currentUser.maCTV === "888" || currentUser.id === "888")) {
@@ -1657,27 +1776,22 @@
     function performLogout() {
       if (pollTimer) clearInterval(pollTimer);
       localStorage.removeItem("aba_user_profile");
-      currentUser = null;
+      currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
       userTheoryRecord = null;
       updateHeaderUser();
+      
       const maInput = document.getElementById("loginMaCTV");
       if (maInput) maInput.value = "";
       const nameInput = document.getElementById("loginHoTen");
       if (nameInput) nameInput.value = "";
       const phoneInput = document.getElementById("lookupPhoneInput");
       if (phoneInput) phoneInput.value = "";
-      const statusEl = document.getElementById("lookupStatus");
-      if (statusEl) statusEl.classList.add("hidden");
-      const errEl = document.getElementById("loginError");
-      if (errEl) errEl.classList.add("hidden");
-      const modal = document.getElementById("loginModal");
-      if (modal) modal.classList.remove("hidden");
-      switchView("");
+      
+      returnToDashboard();
     }
 
-    // ================= LOGIC THI LÝ THUYẾT =================
-
     async function fetchInitData(maCTV) {
+      if (!maCTV) return;
       const data = await safeFetchJson(`${SCRIPT_URL}?action=getInitData&maNhanSu=${encodeURIComponent(maCTV)}`);
       
       if (data.success) {
@@ -1687,11 +1801,18 @@
         if (data.slots && data.slots.length > 0) practiceSlots = data.slots;
         userTheoryRecord = data.theoryRecord;
       }
-      switchView("dashboardScreen");
       updateDashboardUI();
     }
 
     function startTheoryExam() {
+      if (!currentUser || currentUser.loginType === LOGIN_STATE.NONE) {
+        openQuickAuthModal();
+        return;
+      }
+      startTheoryExamReal();
+    }
+
+    function startTheoryExamReal() {
       if (!examQuestions || examQuestions.length === 0) {
         examQuestions = [...DEFAULT_QUESTIONS];
       }
@@ -1883,8 +2004,6 @@
       startTheoryExam();
     }
 
-    // ================= ĐĂNG KÝ CA THI (THÍ SINH) =================
-
     function showSlotSelection() {
       switchView("slotSelectionScreen");
       const box = document.getElementById("slotListContainer");
@@ -1944,19 +2063,53 @@
     }
 
     async function checkPracticeResultPolling() {
+      if (!currentUser || !currentUser.maCTV) return;
       const data = await safeFetchJson(`${SCRIPT_URL}?action=checkMyResult&maCTV=${encodeURIComponent(currentUser.maCTV)}`);
       if (data && data.hasScore) {
         clearInterval(pollTimer);
+        const score = data.score;
+        const totalScore = Number(score.tongDiem) || 0;
+
         document.getElementById("waitScoreBox").innerHTML = '<i class="ph ph-check-circle text-emerald-600 text-base"></i> Đã hoàn thành chấm điểm!';
-        document.getElementById("modalFinalScore").textContent = `${data.score.tongDiem} / 19`;
-        document.getElementById("modalExaminerName").textContent = data.score.tenGiamKhao || "Giám khảo chuyên môn";
-        document.getElementById("modalExaminerPhone").textContent = data.score.sdtGiamKhao || "Chưa cập nhật";
-        document.getElementById("modalExamTime").textContent = data.score.time || "Vừa xong";
+
+        const badge = document.getElementById("candidateCardBadge");
+        const actionBox = document.getElementById("candidateActionBox");
+        actionBox.classList.remove("hidden");
+
+        // Xử lý đổi giao diện thẻ nếu đang ở trạng thái Đăng nhập Rút gọn
+        if (currentUser.loginType === LOGIN_STATE.QUICK) {
+          badge.className = "inline-block bg-amber-100 text-amber-900 text-xs px-3.5 py-2 rounded-2xl font-extrabold uppercase mb-4 leading-relaxed border border-amber-300 shadow-2xs";
+          badge.innerText = "HÃY HOÀN THÀNH THÔNG TIN THANH TOÁN NHÂN SỰ ĐỂ ĐĂNG KÝ LỊCH SỰ KIỆN";
+
+          actionBox.innerHTML = `
+            <a href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md transition">
+              <i class="ph ph-calendar-plus text-base"></i>
+              <span>Đăng Ký Lịch Sự Kiện</span>
+            </a>
+          `;
+        } else {
+          actionBox.innerHTML = `
+            <a href="https://khanhle90.github.io/dangkylich/" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-md transition">
+              <i class="ph ph-calendar-plus text-base"></i>
+              <span>Đăng Ký Lịch Sự Kiện</span>
+            </a>
+          `;
+        }
+
+        // Cập nhật Modal Kết quả
+        document.getElementById("modalFinalScore").textContent = `${totalScore} / 19`;
+        document.getElementById("modalExaminerName").textContent = score.tenGiamKhao || "Giám khảo chuyên môn";
+        document.getElementById("modalExaminerPhone").textContent = formatPhone(score.sdtGiamKhao) || "Chưa cập nhật";
+        document.getElementById("modalExamTime").textContent = score.time || "Vừa xong";
+        
+        const btnRedirect = document.getElementById("btnPaymentInfoRedirect");
+        const btnTextEl = document.getElementById("btnPaymentInfoText");
+        btnRedirect.href = "https://khanhle90.github.io/dangkylich/";
+        btnTextEl.innerText = "Đăng ký lịch sự kiện";
+
         document.getElementById("instantScoreModal").classList.remove("hidden");
       }
     }
-
-    // ================= CHẤM ĐIỂM GIÁM KHẢO =================
 
     async function gkFindCandidate() {
       const code = document.getElementById("gkInputCandidateId").value.trim().toUpperCase();
@@ -2005,7 +2158,8 @@
 
     function promptSavePracticeScore() {
       const examinerName = document.getElementById("gkExaminerNameInput").value.trim();
-      const examinerPhone = document.getElementById("gkExaminerPhoneInput").value.trim();
+      const rawExaminerPhone = document.getElementById("gkExaminerPhoneInput").value.trim();
+      const examinerPhone = formatPhone(rawExaminerPhone);
 
       if (!examinerName || !examinerPhone) {
         showModernAlert("Thiếu thông tin", "Vui lòng nhập đầy đủ Tên và Số điện thoại của Giám khảo chấm thi!", "error");
@@ -2015,7 +2169,7 @@
       const scores = calculateLivePracticeScore();
       showModernConfirm(
         "Lưu kết quả chấm thi",
-        `Xác nhận lưu kết quả cho thí sinh ${candidateUnderExam.hoTen}?\nTổng điểm: ${scores.total} điểm.\nGiám khảo: ${examinerName}`,
+        `Xác nhận lưu kết quả cho thí sinh ${candidateUnderExam.hoTen}?\nTổng điểm: ${scores.total} điểm.\nGiám khảo: ${examinerName} (${examinerPhone})`,
         async () => {
           const payload = {
             maCTV: candidateUnderExam.maCTV,
