@@ -90,7 +90,7 @@
             </div>
             <div>
               <h3 class="font-bold text-sm text-slate-900 group-hover:text-blue-600 transition">1. Tập huấn Online</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Tài liệu, giáo trình và video đào tạo kỹ năng</p>
+              <p class="text-xs text-slate-500 mt-0.5">Bạn hãy xem các video hướng dẫn để nắm rõ nhiệm vụ và các lưu ý cần thiết trước khi làm test Lý thuyết.</p>
             </div>
           </div>
           <i class="ph ph-caret-right text-slate-400 text-lg group-hover:translate-x-1 transition-transform"></i>
@@ -107,7 +107,7 @@
                 <h3 class="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition">2. Test Lý thuyết</h3>
                 <span id="theoryBadgeStatus" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600">Chưa thi</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">Trả lời trắc nghiệm chuẩn kỹ năng (Tối thiểu <span id="theoryMinScoreHint" class="font-bold text-slate-700">80</span>đ)</p>
+              <p class="text-xs text-slate-500 mt-0.5">Hãy trả lời đúng tối thiểu <span id="theoryMinScoreHint" class="font-bold text-slate-700">12</span> câu hỏi để đến ABA học và test kỹ năng gói bánh chưng</p>
             </div>
           </div>
           <i class="ph ph-caret-right text-slate-400 text-lg group-hover:translate-x-1 transition-transform"></i>
@@ -130,54 +130,78 @@
               <p id="practiceHintText" class="text-xs text-slate-500 mt-0.5 leading-snug">Chỉ mở khi đạt tối thiểu <span class="font-bold text-indigo-600" id="passScoreHint">80</span>đ lý thuyết</p>
               <p class="text-[11px] font-semibold text-amber-600 mt-0.5 leading-snug flex items-center space-x-1">
                 <i class="ph ph-sparkle text-xs"></i>
-                <span>+1 điểm thưởng Thực hành khi trả lời đúng 100% câu hỏi.</span>
+                <span>+1 điểm thưởng Thực hành khi đạt 150 điểm. Điểm này dùng để xếp hạng ưu tiên lựa chọn nhân sự với các chương trình có quá nhiều đăng ký. Mỗi CTV sẽ có số điểm = Số điểm thực hành + điểm thưởng + điểm từ sự kiện đã làm (+1 điểm/ 1 sự kiện)</span>
               </p>
             </div>
           </div>
           <i id="practiceArrow" class="ph ph-lock-simple text-slate-400 text-lg"></i>
         </div>
+
+        <!-- 4. Đăng ký lịch sự kiện -->
+        <div id="eventRegCard" onclick="handleEventRegClick()" class="bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-300 shadow-xs transition flex items-center justify-between opacity-70 cursor-not-allowed">
+          <div class="flex items-center space-x-3.5">
+            <div id="eventRegIconBox" class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl">
+              <i id="eventRegIcon" class="ph ph-lock font-bold"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 id="eventRegTitle" class="font-bold text-sm text-slate-700">4. Đăng ký lịch sự kiện</h3>
+                <span id="eventRegLockBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-200 text-slate-600 flex items-center space-x-0.5">
+                  <i class="ph ph-lock-key"></i>
+                  <span>Đang khóa</span>
+                </span>
+              </div>
+              <p id="eventRegHintText" class="text-xs text-slate-500 mt-0.5 leading-snug">Chỉ mở sau khi hoàn thành và có điểm Test Thực hành</p>
+            </div>
+          </div>
+          <i id="eventRegArrow" class="ph ph-lock-simple text-slate-400 text-lg"></i>
+        </div>
       </div>
     </section>
 
     <!-- 1. MÀN HÌNH THI LÝ THUYẾT -->
-    <section id="theoryExamScreen" class="hidden flex-col justify-between min-h-[calc(100vh-6.5rem)]">
-      <div class="space-y-3">
+    <section id="theoryExamScreen" class="hidden flex-col justify-between min-h-[calc(100vh-5.5rem)]">
+      <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <button onclick="returnToDashboard()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1 bg-indigo-50/80 px-2.5 py-1.5 rounded-xl transition">
+          <button onclick="returnToDashboard()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1 bg-indigo-50/80 px-2.5 py-1 rounded-xl transition">
             <i class="ph ph-arrow-left text-sm"></i><span>Về Trang chủ</span>
           </button>
           <div class="flex items-center space-x-1.5">
-            <span id="questionProgress" class="text-xs font-black text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-xl shadow-2xs">Câu 1/5</span>
-            <span id="questionPoints" class="bg-gradient-to-r from-amber-400 to-orange-400 text-amber-950 text-xs px-2.5 py-1 rounded-xl font-black shadow-xs">+20 điểm</span>
+            <span id="questionProgress" class="text-xs font-black text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-xl shadow-2xs">Câu 1/5</span>
+            <span id="questionPoints" class="bg-gradient-to-r from-amber-400 to-orange-400 text-amber-950 text-xs px-2 py-0.5 rounded-xl font-black shadow-xs">+20 điểm</span>
           </div>
         </div>
 
-        <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden p-0.5 shadow-inner">
+        <div class="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden p-0.5 shadow-inner">
           <div id="progressBarFill" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full transition-all duration-300 w-1/5"></div>
         </div>
 
-        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/90 relative overflow-hidden">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/90 relative overflow-hidden">
           <div class="absolute -right-6 -top-6 w-24 h-24 bg-indigo-50 rounded-full blur-xl pointer-events-none"></div>
           
-          <h3 id="questionTitle" class="font-extrabold text-slate-900 text-base leading-snug mb-3.5 relative z-10">
+          <h3 id="questionTitle" class="font-extrabold text-slate-900 text-sm leading-snug mb-2.5 relative z-10">
             Nội dung câu hỏi
           </h3>
 
-          <div id="questionImgContainer" class="hidden mb-3.5">
-            <img id="questionImg" src="" alt="Ảnh minh họa câu hỏi" class="w-full h-44 object-cover rounded-2xl border border-slate-200 shadow-xs">
+          <div id="questionImgContainer" class="hidden mb-2.5">
+            <img id="questionImg" src="" alt="Ảnh minh họa câu hỏi" class="w-full h-32 object-cover rounded-xl border border-slate-200 shadow-xs">
           </div>
 
-          <div class="space-y-2.5" id="answerContainer"></div>
+          <div class="space-y-1.5" id="answerContainer"></div>
         </div>
 
-        <div id="instantFeedback" class="hidden p-3.5 rounded-2xl text-xs font-bold shadow-xs transition-all"></div>
+        <div id="instantFeedback" class="hidden p-2.5 rounded-xl text-xs font-bold shadow-xs transition-all"></div>
       </div>
 
-      <div class="pt-3 pb-2">
+      <div class="pt-2 pb-1 flex items-center space-x-2">
         <button id="btnNextQuestion" onclick="confirmAndNext()" disabled 
-                class="w-full bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 hover:from-indigo-700 hover:to-purple-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black py-3.5 rounded-2xl text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center space-x-1.5">
-          <span>Xác Nhận & Câu Tiếp Theo</span>
-          <i class="ph ph-arrow-right font-bold text-base"></i>
+                class="flex-1 bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 hover:from-indigo-700 hover:to-purple-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black py-3 rounded-xl text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center space-x-1.5">
+          <i class="ph ph-check-circle font-bold text-base"></i>
+          <span>CHỐT</span>
+        </button>
+        <button id="btnArrowNext" onclick="goToNextQuestion()" title="Câu tiếp theo"
+                class="hidden bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-black p-3 rounded-xl shadow-xs transition-all flex items-center justify-center">
+          <i class="ph ph-arrow-right font-bold text-lg"></i>
         </button>
       </div>
     </section>
@@ -470,7 +494,7 @@
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngày test <span class="text-red-500">*</span></label>
             <div class="relative">
               <input type="text" id="schedInputDateDisplay" readonly placeholder="dd/mm/yyyy" class="w-full px-3 py-2 border rounded-xl bg-slate-50 font-bold text-slate-800 focus:ring-1 focus:ring-indigo-500 outline-none cursor-pointer">
-              <input type="date" id="schedInputDate" onchange="syncSchedDateDisplay(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+              <input type="date" id="schedInputDate" onchange="syncSchedDateDisplay(this.value)" onclick="try { this.showPicker(); } catch(e) {}" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
               <i class="ph ph-calendar absolute right-3 top-2.5 text-slate-500 pointer-events-none text-base"></i>
             </div>
           </div>
@@ -864,7 +888,9 @@
     let appConfig = { admin_pin_exit: "8888", diem_ly_thuyet_dat: 80, giam_khao_pin: "6868", calendar_pin: "1111" };
     let trainingLessons = [...DEFAULT_LESSONS];
     let userTheoryRecord = null;
+    let userPracticeScore = null;
     let examQuestions = [...DEFAULT_QUESTIONS];
+    let isQuestionsLoadedFromServer = false;
     let activeQuestions = [];
     let practiceSlots = [];
     let currentQIndex = 0;
@@ -873,29 +899,39 @@
     let pollTimer = null;
     let confirmCallback = null;
 
-    function isTodayOrUpcoming(dateStr) {
-      if (!dateStr) return false;
+    function parseDateToYmd(dateStr) {
+      if (!dateStr) return "";
       const str = String(dateStr).trim();
-      let ymd = "";
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-        ymd = str.substring(0, 10);
+        return str.substring(0, 10);
       } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(str)) {
         const parts = str.split("/");
-        ymd = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+        return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
       } else {
         const d = new Date(dateStr);
         if (!isNaN(d.getTime())) {
           const y = d.getFullYear();
           const m = String(d.getMonth() + 1).padStart(2, '0');
           const day = String(d.getDate()).padStart(2, '0');
-          ymd = `${y}-${m}-${day}`;
+          return `${y}-${m}-${day}`;
         }
       }
-      if (!ymd) return false;
+      return "";
+    }
 
+    function getTodayYmd() {
       const now = new Date();
-      const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      return ymd >= todayYmd;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function isTodayOrUpcoming(dateStr) {
+      const ymd = parseDateToYmd(dateStr);
+      return Boolean(ymd) && ymd >= getTodayYmd();
+    }
+
+    function isTodayOnly(dateStr) {
+      const ymd = parseDateToYmd(dateStr);
+      return Boolean(ymd) && ymd === getTodayYmd();
     }
 
     function getAttendanceMap() {
@@ -1058,6 +1094,8 @@
           });
         }
         fetchInitData(currentUser.maCTV || currentUser.id);
+      } else {
+        fetchInitData("");
       }
     }
 
@@ -1160,6 +1198,46 @@
         title.className = "font-bold text-sm text-slate-700";
         arrow.className = "ph ph-lock-simple text-slate-400 text-lg";
       }
+
+      const eventCard = document.getElementById("eventRegCard");
+      const eventIconBox = document.getElementById("eventRegIconBox");
+      const eventIcon = document.getElementById("eventRegIcon");
+      const eventBadge = document.getElementById("eventRegLockBadge");
+      const eventTitle = document.getElementById("eventRegTitle");
+      const eventHint = document.getElementById("eventRegHintText");
+      const eventArrow = document.getElementById("eventRegArrow");
+
+      if (userPracticeScore) {
+        eventCard.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition cursor-pointer flex items-center justify-between group opacity-100";
+        eventIconBox.className = "w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl group-hover:bg-indigo-600 group-hover:text-white transition";
+        eventIcon.className = "ph ph-calendar-plus font-bold";
+        eventBadge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700 flex items-center space-x-0.5";
+        eventBadge.innerHTML = `<i class="ph ph-check-circle"></i><span>Đã mở khóa</span>`;
+        eventTitle.className = "font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition";
+        eventHint.innerText = "Nhấn để truy cập trang đăng ký lịch sự kiện";
+        eventArrow.className = "ph ph-caret-right text-slate-400 text-lg group-hover:translate-x-1 transition-transform";
+      } else {
+        eventCard.className = "bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-300 shadow-xs transition flex items-center justify-between opacity-70 cursor-not-allowed";
+        eventIconBox.className = "w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl";
+        eventIcon.className = "ph ph-lock font-bold";
+        eventBadge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-200 text-slate-600 flex items-center space-x-0.5";
+        eventBadge.innerHTML = `<i class="ph ph-lock-key"></i><span>Đang khóa</span>`;
+        eventTitle.className = "font-bold text-sm text-slate-700";
+        eventHint.innerText = "Chỉ mở sau khi hoàn thành và có điểm Test Thực hành";
+        eventArrow.className = "ph ph-lock-simple text-slate-400 text-lg";
+      }
+    }
+
+    function handleEventRegClick() {
+      if (!userPracticeScore) {
+        showModernAlert(
+          "Chức Năng Bị Khóa",
+          "Bạn cần hoàn thành và có điểm ở phần 3 (Test Thực hành) để mở khóa mục Đăng ký lịch sự kiện.",
+          "error"
+        );
+        return;
+      }
+      window.open("https://khanhle90.github.io/dangkylich/", "_blank");
     }
 
     function handlePracticeClick() {
@@ -1278,10 +1356,10 @@
       if (!container) return;
       container.innerHTML = "";
 
-      const activeSlots = (practiceSlots || []).filter(s => isTodayOrUpcoming(s.date));
+      const activeSlots = (practiceSlots || []).filter(s => isTodayOnly(s.date));
 
       if (activeSlots.length === 0) {
-        container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Hiện tại không có ca thi nào hôm nay hoặc sắp tới.</p>`;
+        container.innerHTML = `<p class="text-xs text-center text-slate-400 py-6 font-medium">Hôm nay không có ca thi thực hành nào.</p>`;
         return;
       }
 
@@ -1747,6 +1825,7 @@
       localStorage.removeItem("aba_user_profile");
       currentUser = { loginType: LOGIN_STATE.NONE, hoTen: "Chưa đăng nhập" };
       userTheoryRecord = null;
+      userPracticeScore = null;
       updateHeaderUser();
       const maInput = document.getElementById("loginMaCTV");
       if (maInput) maInput.value = "";
@@ -2042,15 +2121,22 @@
     }
 
     async function fetchInitData(maCTV) {
-      if (!maCTV) return;
-      const data = await safeFetchJson(`${SCRIPT_URL}?action=getInitData&maNhanSu=${encodeURIComponent(maCTV)}`);
+      const sdt = (currentUser && currentUser.sdt) ? currentUser.sdt : "";
+      const [data, practiceRes] = await Promise.all([
+        safeFetchJson(`${SCRIPT_URL}?action=getInitData&maNhanSu=${encodeURIComponent(maCTV || "")}`),
+        maCTV ? safeFetchJson(`${SCRIPT_URL}?action=checkMyResult&maCTV=${encodeURIComponent(maCTV)}&sdt=${encodeURIComponent(sdt)}`) : Promise.resolve(null)
+      ]);
       if (data.success) {
         appConfig = data.config || appConfig;
         if (data.trainingLessons) trainingLessons = data.trainingLessons;
-        if (data.questions) examQuestions = data.questions;
+        if (data.questions && data.questions.length > 0) {
+          examQuestions = data.questions;
+          isQuestionsLoadedFromServer = true;
+        }
         if (data.slots) practiceSlots = data.slots;
         userTheoryRecord = data.theoryRecord;
       }
+      userPracticeScore = (practiceRes && practiceRes.hasScore) ? (practiceRes.score || true) : null;
       updateDashboardUI();
     }
 
@@ -2062,8 +2148,26 @@
       startTheoryExamReal();
     }
 
-    function startTheoryExamReal() {
-      activeQuestions = shuffleArray(examQuestions.length > 0 ? examQuestions : DEFAULT_QUESTIONS);
+    const WRONG_TIPS = [
+      "Bạn có chắc không?",
+      "Bạn có đã đọc kỹ câu hỏi chưa?",
+      "Bạn đã xem kỹ trainning chưa?",
+      "Bạn đã học bài chưa?",
+      "Bạn chắc chắn về đáp án này không?"
+    ];
+    const RIGHT_TIPS = [
+      "Đáp án này có vẻ đúng thì phải!",
+      "Cân nhắc 1 chút xem nào!",
+      "Suy nghĩ kỹ xem!"
+    ];
+    let pendingSelection = null;
+    let isQuestionConfirmed = false;
+
+    async function startTheoryExamReal() {
+      if (!isQuestionsLoadedFromServer) {
+        await fetchInitData(currentUser ? (currentUser.maCTV || currentUser.id) : "");
+      }
+      activeQuestions = shuffleArray(examQuestions.length > 0 ? examQuestions : DEFAULT_QUESTIONS).slice(0, 15);
       currentQIndex = 0;
       userAnswers = {};
       switchView("theoryExamScreen");
@@ -2073,6 +2177,9 @@
     function renderCurrentQuestion() {
       const q = activeQuestions[currentQIndex];
       if (!q) return showTheoryResults();
+      pendingSelection = null;
+      isQuestionConfirmed = false;
+
       const pct = Math.round(((currentQIndex + 1) / activeQuestions.length) * 100);
       document.getElementById("progressBarFill").style.width = pct + "%";
       document.getElementById("questionProgress").textContent = `Câu ${currentQIndex + 1}/${activeQuestions.length}`;
@@ -2087,7 +2194,11 @@
       const answerBox = document.getElementById("answerContainer");
       answerBox.innerHTML = "";
       document.getElementById("instantFeedback").classList.add("hidden");
-      document.getElementById("btnNextQuestion").disabled = true;
+
+      const btnNext = document.getElementById("btnNextQuestion");
+      btnNext.disabled = true;
+      btnNext.innerHTML = `<i class="ph ph-check-circle font-bold text-base"></i><span>CHỐT</span>`;
+      document.getElementById("btnArrowNext").classList.add("hidden");
 
       const rawOptions = [
         { text: q.a, isCorrect: String(q.correct).toUpperCase() === "A" },
@@ -2102,32 +2213,88 @@
       shuffledOptions.forEach((opt, idx) => {
         const displayLabel = labels[idx];
         const btn = document.createElement("button");
-        btn.className = "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition-all flex items-center justify-between group cursor-pointer";
+        btn.className = "ans-btn w-full text-left p-2.5 rounded-xl border-2 border-slate-100 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition-all flex items-center justify-between group cursor-pointer";
         btn.id = `opt_${displayLabel}`;
-        btn.innerHTML = `<div class="flex items-center space-x-3"><span class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white">${displayLabel}</span><span class="text-xs font-bold text-slate-800 leading-snug">${opt.text}</span></div>`;
+        btn.innerHTML = `<div class="flex items-center space-x-2.5"><span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 font-extrabold flex items-center justify-center text-xs shrink-0 group-hover:bg-indigo-600 group-hover:text-white">${displayLabel}</span><span class="text-xs font-bold text-slate-800 leading-snug">${opt.text}</span></div>`;
         btn.onclick = () => selectAnswer(displayLabel, opt, shuffledOptions, q);
         answerBox.appendChild(btn);
       });
     }
 
     function selectAnswer(selectedLabel, chosenOpt, allDisplayOptions, q) {
-      document.querySelectorAll(".ans-btn").forEach(b => b.disabled = true);
-      const isCorrect = chosenOpt.isCorrect;
-      userAnswers[q.id] = { selected: selectedLabel, correct: isCorrect, points: isCorrect ? q.points : 0 };
+      if (isQuestionConfirmed) return;
+      document.querySelectorAll(".ans-btn").forEach(b => {
+        b.className = "ans-btn w-full text-left p-2.5 rounded-xl border-2 border-slate-100 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition-all flex items-center justify-between group cursor-pointer";
+      });
       const chosenBtn = document.getElementById(`opt_${selectedLabel}`);
-      chosenBtn.className = isCorrect ? "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-900" : "ans-btn w-full text-left p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50/90 text-rose-900";
+      chosenBtn.className = "ans-btn w-full text-left p-2.5 rounded-xl border-2 border-indigo-500 bg-indigo-50/90 text-indigo-900 shadow-xs transition-all flex items-center justify-between cursor-pointer";
+
+      pendingSelection = { selectedLabel, chosenOpt, q };
+
+      const tipsPool = chosenOpt.isCorrect ? RIGHT_TIPS : WRONG_TIPS;
+      const randomTip = tipsPool[Math.floor(Math.random() * tipsPool.length)];
       const feedback = document.getElementById("instantFeedback");
       feedback.classList.remove("hidden");
-      feedback.className = isCorrect ? "p-3.5 rounded-2xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300" : "p-3.5 rounded-2xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300";
-      feedback.innerHTML = isCorrect ? `<span>Chính xác! +${q.points} điểm.</span>` : `<span>Chưa đúng!</span>`;
+      feedback.className = "p-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 flex items-center space-x-2";
+      feedback.innerHTML = `<i class="ph ph-lightbulb text-base text-amber-600 shrink-0"></i><span>${randomTip}</span>`;
+
       document.getElementById("btnNextQuestion").disabled = false;
     }
 
     function confirmAndNext() {
+      if (!isQuestionConfirmed) {
+        if (!pendingSelection) return;
+        isQuestionConfirmed = true;
+        document.querySelectorAll(".ans-btn").forEach(b => b.disabled = true);
+
+        const { selectedLabel, chosenOpt, q } = pendingSelection;
+        const isCorrect = chosenOpt.isCorrect;
+        userAnswers[q.id] = { selected: selectedLabel, correct: isCorrect, points: isCorrect ? q.points : 0 };
+
+        const chosenBtn = document.getElementById(`opt_${selectedLabel}`);
+        chosenBtn.className = isCorrect
+          ? "ans-btn w-full text-left p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 text-emerald-900"
+          : "ans-btn w-full text-left p-2.5 rounded-xl border-2 border-rose-400 bg-rose-50/90 text-rose-900";
+
+        const feedback = document.getElementById("instantFeedback");
+        feedback.classList.remove("hidden");
+        feedback.className = isCorrect
+          ? "p-2.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 space-y-1"
+          : "p-2.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300 space-y-1";
+        const statusText = isCorrect ? `Chính xác! +${q.points} điểm.` : `Chưa đúng!`;
+        const explainHtml = q.giaiNghia ? `<p class="text-[11px] font-medium opacity-90 leading-snug">💡 ${q.giaiNghia}</p>` : "";
+        feedback.innerHTML = `<div>${statusText}</div>${explainHtml}`;
+
+        const isLast = currentQIndex >= activeQuestions.length - 1;
+        const btnNext = document.getElementById("btnNextQuestion");
+        btnNext.innerHTML = `<span>${isLast ? "Xem kết quả" : "Câu tiếp theo"}</span><i class="ph ph-arrow-right font-bold text-base"></i>`;
+        document.getElementById("btnArrowNext").classList.remove("hidden");
+        return;
+      }
+      goToNextQuestion();
+    }
+
+    function goToNextQuestion() {
+      if (!isQuestionConfirmed) return;
       currentQIndex++;
       if (currentQIndex < activeQuestions.length) renderCurrentQuestion();
       else showTheoryResults();
     }
+
+    (function initTheorySwipe() {
+      let touchStartX = 0;
+      const screen = document.getElementById("theoryExamScreen");
+      if (!screen) return;
+      screen.addEventListener("touchstart", e => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      screen.addEventListener("touchend", e => {
+        const touchEndX = e.changedTouches[0].screenX;
+        if (isQuestionConfirmed && touchStartX - touchEndX > 50) {
+          goToNextQuestion();
+        }
+      }, { passive: true });
+    })();
 
     async function showTheoryResults() {
       let total = 0, wrong = 0, maxPossible = 0;
@@ -2172,24 +2339,63 @@
         return;
       }
 
+      const dateGroups = {};
       validSlots.forEach(slot => {
-        const isFull = slot.booked >= slot.maxSlot;
-        const card = document.createElement("div");
-        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between";
-        card.innerHTML = `
-          <div>
-            <div class="flex justify-between items-start mb-1.5">
-              <h4 class="font-bold text-sm text-slate-800">${slot.shift}</h4>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-indigo-100 text-indigo-700'}">${slot.booked}/${slot.maxSlot} Thí sinh</span>
+        const dateKey = formatDateDMY(slot.date);
+        const locKey = slot.location || "Chưa rõ địa điểm";
+        if (!dateGroups[dateKey]) dateGroups[dateKey] = { total: 0, locations: {} };
+        if (!dateGroups[dateKey].locations[locKey]) dateGroups[dateKey].locations[locKey] = [];
+        dateGroups[dateKey].locations[locKey].push(slot);
+        dateGroups[dateKey].total++;
+      });
+
+      Object.entries(dateGroups).forEach(([dateLabel, dateData]) => {
+        const groupCard = document.createElement("div");
+        groupCard.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3";
+
+        let locationsHtml = "";
+        Object.entries(dateData.locations).forEach(([locName, locSlots]) => {
+          let shiftsHtml = "";
+          locSlots.forEach(slot => {
+            const isFull = slot.booked >= slot.maxSlot;
+            shiftsHtml += `
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 space-y-2">
+                <div class="flex justify-between items-center gap-2">
+                  <p class="text-xs text-slate-800 font-bold flex items-center"><i class="ph ph-clock mr-1.5 text-indigo-600"></i>${slot.shift}</p>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isFull ? 'bg-red-100 text-red-700' : 'bg-indigo-100 text-indigo-700'}">${slot.booked}/${slot.maxSlot} Thí sinh</span>
+                </div>
+                <button type="button" onclick="confirmSlotBooking('${slot.slotId}', this)" ${isFull ? 'disabled' : ''} class="slot-reg-btn w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 ${isFull ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                  <span>${isFull ? 'Đã Hết Chỗ' : 'Đăng Ký Khung Giờ Này'}</span>
+                </button>
+              </div>
+            `;
+          });
+
+          locationsHtml += `
+            <div class="bg-slate-50/90 p-3 rounded-xl border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <h5 class="text-xs font-extrabold text-slate-700 flex items-center">
+                  <i class="ph ph-map-pin mr-1.5 text-indigo-600"></i>
+                  <span>${locName}</span>
+                </h5>
+                <span class="text-[11px] font-semibold text-slate-400">${locSlots.length} ca</span>
+              </div>
+              <div class="space-y-2">${shiftsHtml}</div>
             </div>
-            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-calendar mr-1"></i> Ngày: ${formatDateDMY(slot.date)}</p>
-            <p class="text-xs text-slate-500 font-medium"><i class="ph ph-map-pin mr-1"></i> Địa điểm: ${slot.location}</p>
+          `;
+        });
+
+        groupCard.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h4 class="font-extrabold text-sm text-slate-800 flex items-center">
+              <i class="ph ph-calendar mr-1.5 text-indigo-600 text-base"></i>
+              <span>Ngày ${dateLabel}</span>
+            </h4>
+            <span class="text-[11px] font-bold text-slate-500">${dateData.total} ca thi</span>
           </div>
-          <button type="button" onclick="confirmSlotBooking('${slot.slotId}', this)" ${isFull ? 'disabled' : ''} class="slot-reg-btn mt-3 w-full py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 ${isFull ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
-            <span>${isFull ? 'Đã Hết Chỗ' : 'Đăng Ký Khung Giờ Này'}</span>
-          </button>
+          <div class="space-y-2.5">${locationsHtml}</div>
         `;
-        box.appendChild(card);
+        box.appendChild(groupCard);
       });
     }
 
@@ -2275,6 +2481,8 @@
       const data = await safeFetchJson(`${SCRIPT_URL}?action=checkMyResult&maCTV=${encodeURIComponent(currentUser.maCTV)}&sdt=${encodeURIComponent(currentUser.sdt || "")}`);
       if (data && data.hasScore) {
         clearInterval(pollTimer);
+        userPracticeScore = data.score || true;
+        updateDashboardUI();
         const score = data.score;
         document.getElementById("waitScoreBox").innerHTML = '<i class="ph ph-check-circle text-emerald-600 text-base"></i> Đã hoàn thành chấm điểm!';
         const badge = document.getElementById("candidateCardBadge");
