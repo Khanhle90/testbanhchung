@@ -1658,8 +1658,13 @@
         
         let adminActionButtons = "";
         if (isAdmin) {
+          const qCount = getLessonQuizzes(lesson.id).length;
           adminActionButtons = `
             <div class="flex items-center space-x-1 shrink-0 ml-2" onclick="event.stopPropagation()">
+              <button onclick="openQuizConfigModal('${lesson.id}')" title="Cài đặt câu hỏi tương tác" class="px-1.5 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 flex items-center space-x-0.5 text-[10px] font-bold transition">
+                <i class="ph ph-question text-xs"></i>
+                <span>${qCount}</span>
+              </button>
               <button onclick="openLessonForm('edit', '${lesson.id}')" title="Sửa bài" class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition">
                 <i class="ph ph-pencil text-xs"></i>
               </button>
@@ -1687,7 +1692,7 @@
         `;
 
         const openLesson = () => {
-          if (hasUrl) openLessonPlayer(lesson.tieuDe, lesson.linkUrl);
+          if (hasUrl) openLessonPlayer(lesson.tieuDe, lesson.linkUrl, lesson.id);
           else showModernAlert("Chưa có link", `Bài học "${lesson.tieuDe}" hiện chưa được gắn link tài liệu!`, "info");
         };
         item.querySelector(".flex-grow").onclick = openLesson;
@@ -2514,21 +2519,35 @@
     }
   </script>
   <!-- ================= MODAL XEM VIDEO / TÀI LIỆU TRỰC TIẾP ================= -->
-  <div id="lessonPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-xs flex items-center justify-center p-1.5 sm:p-4">
-    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full p-2.5 sm:p-4 shadow-2xl space-y-2.5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+  <div id="lessonPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <div class="bg-white w-full h-full flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 px-3 py-2 shrink-0">
         <h3 id="lessonPlayerTitle" class="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-1 pr-2">Xem bài học</h3>
         <button onclick="closeLessonPlayer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
           <i class="ph ph-x text-base font-bold"></i>
         </button>
       </div>
-      <div id="lessonPlayerContainer" class="w-full h-[65vh] sm:h-auto sm:aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center"></div>
-      <div class="flex items-center justify-between pt-0.5">
+      <div class="relative flex-1 w-full overflow-hidden bg-slate-950">
+        <div id="lessonPlayerContainer" class="w-full h-full flex items-center justify-center"></div>
+        <!-- Overlay câu hỏi tương tác khi xem video -->
+        <div id="videoQuizOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/95 backdrop-blur-sm p-3 sm:p-5 flex flex-col justify-center overflow-y-auto">
+          <div class="bg-white rounded-2xl p-3.5 sm:p-4 max-w-md w-full mx-auto space-y-2.5 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Câu hỏi tương tác</span>
+              <span id="videoQuizTimeBadge" class="text-[10px] font-bold text-slate-400">00:00</span>
+            </div>
+            <h4 id="videoQuizQuestion" class="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug"></h4>
+            <div id="videoQuizOptions" class="space-y-1.5"></div>
+            <p id="videoQuizFeedback" class="hidden text-[11px] font-bold p-2 rounded-xl"></p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between px-3 py-2 border-t border-slate-100 shrink-0 bg-white">
         <a id="lessonPlayerExternalLink" href="#" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline flex items-center space-x-1">
           <i class="ph ph-arrow-square-out text-sm"></i>
           <span>Mở trong tab mới</span>
         </a>
-        <button onclick="closeLessonPlayer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Đóng</button>
+        <button onclick="closeLessonPlayer()" class="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Đóng</button>
       </div>
     </div>
   </div>
@@ -2537,7 +2556,7 @@
     function getEmbedUrl(url) {
       const u = String(url || "").trim();
       const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      if (ytMatch) return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
+      if (ytMatch) return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
 
       const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/);
       if (driveMatch) return { type: "iframe", src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
@@ -2547,31 +2566,226 @@
       return { type: "iframe", src: u };
     }
 
-    function openLessonPlayer(title, url) {
+    function openLessonPlayer(title, url, lessonId) {
       const modal = document.getElementById("lessonPlayerModal");
       const titleEl = document.getElementById("lessonPlayerTitle");
       const container = document.getElementById("lessonPlayerContainer");
       const extLink = document.getElementById("lessonPlayerExternalLink");
+      const quizOverlay = document.getElementById("videoQuizOverlay");
       if (!modal || !container) return;
+
+      if (quizOverlay) quizOverlay.classList.add("hidden");
+      clearInterval(videoQuizTimer);
 
       titleEl.textContent = title || "Xem bài học";
       extLink.href = url;
 
+      const quizzes = getLessonQuizzes(lessonId).slice().sort((a, b) => a.time - b.time);
+      const answeredIndices = new Set();
+      let isQuizActive = false;
+      let elapsedSeconds = 0;
+
+      const triggerQuizIfNeeded = (currentSec) => {
+        if (isQuizActive) return;
+        const idx = quizzes.findIndex((q, i) => !answeredIndices.has(i) && currentSec >= q.time);
+        if (idx === -1) return;
+
+        isQuizActive = true;
+        const q = quizzes[idx];
+        const vid = container.querySelector("video");
+        if (vid) {
+          vid.pause();
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        }
+
+        document.getElementById("videoQuizTimeBadge").textContent = formatSecondsToMMSS(q.time);
+        document.getElementById("videoQuizQuestion").textContent = q.question;
+        const fb = document.getElementById("videoQuizFeedback");
+        fb.classList.add("hidden");
+
+        const optBox = document.getElementById("videoQuizOptions");
+        optBox.innerHTML = "";
+        ["A", "B", "C", "D"].forEach(lbl => {
+          const text = q[lbl.toLowerCase()];
+          if (!text) return;
+          const btn = document.createElement("button");
+          btn.className = "w-full text-left p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-bold text-slate-800 transition flex items-center space-x-2";
+          btn.innerHTML = `<span class="w-5 h-5 rounded-md bg-white border border-slate-300 flex items-center justify-center text-[11px] font-black shrink-0">${lbl}</span><span>${text}</span>`;
+          btn.onclick = () => {
+            if (lbl === q.correct) {
+              answeredIndices.add(idx);
+              isQuizActive = false;
+              quizOverlay.classList.add("hidden");
+              if (vid) vid.play().catch(() => {});
+            } else {
+              fb.classList.remove("hidden");
+              fb.className = "text-[11px] font-bold p-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200";
+              fb.textContent = "Chưa đúng! Hãy chọn lại đáp án đúng để tiếp tục xem video.";
+            }
+          };
+          optBox.appendChild(btn);
+        });
+        quizOverlay.classList.remove("hidden");
+      };
+
       const media = getEmbedUrl(url);
       if (media.type === "video") {
         container.innerHTML = `<video src="${media.src}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+        const vid = container.querySelector("video");
+        if (vid && quizzes.length > 0) {
+          vid.addEventListener("timeupdate", () => triggerQuizIfNeeded(vid.currentTime));
+        }
       } else {
-        container.innerHTML = `<iframe src="${media.src}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        container.innerHTML = `<iframe src="${media.src}" class="w-full h-full border-0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        if (quizzes.length > 0) {
+          videoQuizTimer = setInterval(() => {
+            if (!isQuizActive) {
+              elapsedSeconds++;
+              triggerQuizIfNeeded(elapsedSeconds);
+            }
+          }, 1000);
+        }
       }
       modal.classList.remove("hidden");
     }
 
     function closeLessonPlayer() {
+      clearInterval(videoQuizTimer);
       const modal = document.getElementById("lessonPlayerModal");
       const container = document.getElementById("lessonPlayerContainer");
+      const quizOverlay = document.getElementById("videoQuizOverlay");
+      if (quizOverlay) quizOverlay.classList.add("hidden");
       if (container) container.innerHTML = "";
       if (modal) modal.classList.add("hidden");
     }
+
+    let videoQuizTimer = null;
+    let activeQuizConfigLessonId = null;
+
+    function getLessonQuizzes(lessonId) {
+      if (!lessonId) return [];
+      try {
+        const all = JSON.parse(localStorage.getItem("aba_lesson_quizzes") || "{}");
+        return Array.isArray(all[lessonId]) ? all[lessonId] : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLessonQuizzes(lessonId, list) {
+      try {
+        const all = JSON.parse(localStorage.getItem("aba_lesson_quizzes") || "{}");
+        all[lessonId] = list;
+        localStorage.setItem("aba_lesson_quizzes", JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    function parseTimeToSeconds(val) {
+      const s = String(val || "").trim();
+      if (/^\d+:\d{1,2}$/.test(s)) {
+        const [m, sec] = s.split(":").map(Number);
+        return m * 60 + sec;
+      }
+      const num = Number(s);
+      return isNaN(num) || num < 0 ? 0 : Math.floor(num);
+    }
+
+    function formatSecondsToMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function openQuizConfigModal(lessonId) {
+      activeQuizConfigLessonId = lessonId;
+      const lesson = trainingLessons.find(l => String(l.id) === String(lessonId));
+      document.getElementById("quizConfigLessonTitle").textContent = lesson ? lesson.tieuDe : "Cài đặt câu hỏi";
+      renderQuizConfigList();
+      document.getElementById("quizConfigModal").classList.remove("hidden");
+    }
+
+    function closeQuizConfigModal() {
+      document.getElementById("quizConfigModal").classList.add("hidden");
+      renderTrainingLessons();
+    }
+
+    function renderQuizConfigList() {
+      const listEl = document.getElementById("quizConfigList");
+      const quizzes = getLessonQuizzes(activeQuizConfigLessonId).slice().sort((a, b) => a.time - b.time);
+      if (quizzes.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có câu hỏi tương tác nào cho video này.</p>`;
+        return;
+      }
+      listEl.innerHTML = quizzes.map((q, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+          <div class="text-xs space-y-0.5">
+            <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px]">⏱ ${formatSecondsToMMSS(q.time)}</span>
+            <p class="font-bold text-slate-800">${q.question}</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">Đáp án đúng: ${q.correct}</p>
+          </div>
+          <button onclick="deleteQuizQuestion(${q.time})" class="text-rose-500 hover:text-rose-700 p-1"><i class="ph ph-trash text-sm"></i></button>
+        </div>
+      `).join("");
+    }
+
+    function addQuizQuestion() {
+      const timeSec = parseTimeToSeconds(document.getElementById("qcTime").value);
+      const question = document.getElementById("qcQuestion").value.trim();
+      const a = document.getElementById("qcA").value.trim();
+      const b = document.getElementById("qcB").value.trim();
+      const c = document.getElementById("qcC").value.trim();
+      const d = document.getElementById("qcD").value.trim();
+      const correct = document.getElementById("qcCorrect").value;
+      if (!question || !a || !b) {
+        showModernAlert("Thiếu thông tin", "Vui lòng nhập nội dung câu hỏi và ít nhất 2 đáp án A, B!", "error");
+        return;
+      }
+      const list = getLessonQuizzes(activeQuizConfigLessonId);
+      list.push({ time: timeSec, question, a, b, c, d, correct });
+      saveLessonQuizzes(activeQuizConfigLessonId, list);
+      ["qcTime", "qcQuestion", "qcA", "qcB", "qcC", "qcD"].forEach(id => document.getElementById(id).value = "");
+      renderQuizConfigList();
+    }
+
+    function deleteQuizQuestion(timeSec) {
+      const list = getLessonQuizzes(activeQuizConfigLessonId).filter(q => q.time !== timeSec);
+      saveLessonQuizzes(activeQuizConfigLessonId, list);
+      renderQuizConfigList();
+    }
   </script>
+
+  <!-- ================= MODAL CÀI ĐẶT CÂU HỎI TƯƠNG TÁC (ADMIN) ================= -->
+  <div id="quizConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-sm text-slate-900">Cài Đặt Câu Hỏi Video</h3>
+          <p id="quizConfigLessonTitle" class="text-[11px] text-slate-500 font-medium line-clamp-1"></p>
+        </div>
+        <button onclick="closeQuizConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="ph ph-x font-bold"></i></button>
+      </div>
+      <div id="quizConfigList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+      <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2 text-xs">
+        <p class="font-bold text-slate-700">+ Thêm câu hỏi mới</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="qcTime" type="text" placeholder="Thời gian (vd: 01:30 hoặc 90)" class="px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+          <select id="qcCorrect" class="px-2.5 py-1.5 rounded-xl border bg-white font-bold outline-none">
+            <option value="A">Đúng: A</option>
+            <option value="B">Đúng: B</option>
+            <option value="C">Đúng: C</option>
+            <option value="D">Đúng: D</option>
+          </select>
+        </div>
+        <input id="qcQuestion" type="text" placeholder="Nội dung câu hỏi..." class="w-full px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+        <div class="grid grid-cols-2 gap-1.5">
+          <input id="qcA" type="text" placeholder="Đáp án A" class="px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+          <input id="qcB" type="text" placeholder="Đáp án B" class="px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+          <input id="qcC" type="text" placeholder="Đáp án C (tùy chọn)" class="px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+          <input id="qcD" type="text" placeholder="Đáp án D (tùy chọn)" class="px-2.5 py-1.5 rounded-xl border bg-white outline-none">
+        </div>
+        <button onclick="addQuizQuestion()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">Lưu Câu Hỏi</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
