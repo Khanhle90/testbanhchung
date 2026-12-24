@@ -2554,9 +2554,12 @@
 
   <script>
     function getEmbedUrl(url) {
-      const u = String(url || "").trim();
-      const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      if (ytMatch) return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
+      let u = String(url || "").trim();
+      const iframeSrcMatch = u.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+      if (iframeSrcMatch) u = iframeSrcMatch[1];
+
+      const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
 
       const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/);
       if (driveMatch) return { type: "iframe", src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
