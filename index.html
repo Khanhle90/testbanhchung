@@ -1686,10 +1686,13 @@
           </div>
         `;
 
-        item.querySelector(".flex-grow").onclick = () => {
-          if (hasUrl) window.open(lesson.linkUrl, "_blank");
+        const openLesson = () => {
+          if (hasUrl) openLessonPlayer(lesson.tieuDe, lesson.linkUrl);
           else showModernAlert("Chưa có link", `Bài học "${lesson.tieuDe}" hiện chưa được gắn link tài liệu!`, "info");
         };
+        item.querySelector(".flex-grow").onclick = openLesson;
+        const badgeBtn = item.querySelector(".rounded-full");
+        if (badgeBtn) badgeBtn.onclick = openLesson;
 
         listEl.appendChild(item);
       });
@@ -2508,6 +2511,66 @@
         document.getElementById("modalExamTime").textContent = score.time || "Vừa xong";
         document.getElementById("instantScoreModal").classList.remove("hidden");
       }
+    }
+  </script>
+  <!-- ================= MODAL XEM VIDEO / TÀI LIỆU TRỰC TIẾP ================= -->
+  <div id="lessonPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-xs flex items-center justify-center p-1.5 sm:p-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full p-2.5 sm:p-4 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 id="lessonPlayerTitle" class="font-extrabold text-xs sm:text-sm text-slate-900 line-clamp-1 pr-2">Xem bài học</h3>
+        <button onclick="closeLessonPlayer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+          <i class="ph ph-x text-base font-bold"></i>
+        </button>
+      </div>
+      <div id="lessonPlayerContainer" class="w-full h-[65vh] sm:h-auto sm:aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center"></div>
+      <div class="flex items-center justify-between pt-0.5">
+        <a id="lessonPlayerExternalLink" href="#" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline flex items-center space-x-1">
+          <i class="ph ph-arrow-square-out text-sm"></i>
+          <span>Mở trong tab mới</span>
+        </a>
+        <button onclick="closeLessonPlayer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getEmbedUrl(url) {
+      const u = String(url || "").trim();
+      const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
+
+      const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/);
+      if (driveMatch) return { type: "iframe", src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
+
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(u)) return { type: "video", src: u };
+
+      return { type: "iframe", src: u };
+    }
+
+    function openLessonPlayer(title, url) {
+      const modal = document.getElementById("lessonPlayerModal");
+      const titleEl = document.getElementById("lessonPlayerTitle");
+      const container = document.getElementById("lessonPlayerContainer");
+      const extLink = document.getElementById("lessonPlayerExternalLink");
+      if (!modal || !container) return;
+
+      titleEl.textContent = title || "Xem bài học";
+      extLink.href = url;
+
+      const media = getEmbedUrl(url);
+      if (media.type === "video") {
+        container.innerHTML = `<video src="${media.src}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+      } else {
+        container.innerHTML = `<iframe src="${media.src}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeLessonPlayer() {
+      const modal = document.getElementById("lessonPlayerModal");
+      const container = document.getElementById("lessonPlayerContainer");
+      if (container) container.innerHTML = "";
+      if (modal) modal.classList.add("hidden");
     }
   </script>
 </body>
