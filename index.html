@@ -291,6 +291,12 @@
           </div>
 
           <div id="candidateActionBox" class="hidden space-y-2 pt-1"></div>
+
+          <button type="button" onclick="openOnlineTraining('exam')" 
+            class="w-full py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs flex items-center justify-center space-x-1.5 transition active:scale-95">
+            <i class="ph ph-play-circle text-base"></i>
+            <span>Xem Video Hướng Dẫn</span>
+          </button>
         </div>
 
       </div>
@@ -583,7 +589,7 @@
       <div class="flex items-center justify-between border-b pb-2.5">
         <div class="flex items-center space-x-2 text-blue-700 font-bold">
           <i class="ph ph-graduation-cap text-2xl"></i>
-          <span class="text-base">Tập Huấn Kỹ Năng Online</span>
+          <span id="trainingModalTitle" class="text-base">Tập Huấn Kỹ Năng Online</span>
         </div>
         <button onclick="closeOnlineTraining()" class="text-slate-400 hover:text-slate-700 p-1 rounded-full">
           <i class="ph ph-x text-lg"></i>
@@ -896,6 +902,8 @@
     let currentUser = null;
     let appConfig = { admin_pin_exit: "8888", diem_ly_thuyet_dat: 80, giam_khao_pin: "6868", calendar_pin: "1111" };
     let trainingLessons = [...DEFAULT_LESSONS];
+    let examGuideLessons = [];
+    let currentTrainingMode = 'online';
     let userTheoryRecord = null;
     let userPracticeScore = null;
     let examQuestions = [...DEFAULT_QUESTIONS];
@@ -1636,7 +1644,12 @@
 
     /* ================= CÁC CHỨC NĂNG HỆ THỐNG KHÁC ================= */
 
-    function openOnlineTraining() {
+    function openOnlineTraining(mode = 'online') {
+      currentTrainingMode = mode === 'exam' ? 'exam' : 'online';
+      const titleEl = document.getElementById("trainingModalTitle");
+      if (titleEl) {
+        titleEl.textContent = currentTrainingMode === 'exam' ? "Video Hướng Dẫn Dự Thi" : "Tập Huấn Kỹ Năng Online";
+      }
       const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
       const btnAdd = document.getElementById("btnAddNewLesson");
       if (btnAdd) {
@@ -1659,8 +1672,9 @@
       if (!listEl) return;
       listEl.innerHTML = "";
       const isAdmin = currentUser && (currentUser.role === "QuanTri" || currentUser.maCTV === "ADMIN01" || currentUser.maCTV === "888");
+      const activeLessons = currentTrainingMode === 'exam' ? examGuideLessons : trainingLessons;
 
-      trainingLessons.forEach((lesson) => {
+      activeLessons.forEach((lesson) => {
         const item = document.createElement("div");
         const hasUrl = Boolean(lesson.linkUrl && lesson.linkUrl.trim() !== "");
         item.className = "p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 hover:shadow-xs transition flex items-center justify-between";
@@ -1731,7 +1745,8 @@
         urlInput.value = "";
         descInput.value = "";
       } else {
-        const lesson = trainingLessons.find(l => l.id === lessonId);
+        const activeLessons = currentTrainingMode === 'exam' ? examGuideLessons : trainingLessons;
+        const lesson = activeLessons.find(l => l.id === lessonId);
         if (!lesson) return;
         titleEl.innerText = "Chỉnh Sửa Bài Học";
         idInput.value = lesson.id;
@@ -1804,16 +1819,19 @@
         return;
       }
 
+      const activeLessons = currentTrainingMode === 'exam' ? examGuideLessons : trainingLessons;
+      let payloadId = id;
       if (id) {
-        const l = trainingLessons.find(item => item.id === id);
+        const l = activeLessons.find(item => item.id === id);
         if (l) {
           l.tieuDe = tieuDe;
           l.linkUrl = linkUrl;
           l.moTa = moTa;
         }
       } else {
-        const newId = "L" + (trainingLessons.length + 1);
-        trainingLessons.push({ id: newId, tieuDe, linkUrl, moTa });
+        const newId = currentTrainingMode === 'exam' ? ("EXAM_" + Date.now()) : ("L" + (trainingLessons.length + 1));
+        payloadId = currentTrainingMode === 'exam' ? newId : "";
+        activeLessons.push({ id: newId, tieuDe, linkUrl, moTa });
       }
 
       renderTrainingLessons();
@@ -1822,7 +1840,7 @@
 
       const res = await safeFetchJson(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "saveTrainingLesson", payload: { id, tieuDe, linkUrl, moTa } })
+        body: JSON.stringify({ action: "saveTrainingLesson", payload: { id: payloadId, tieuDe, linkUrl, moTa } })
       });
 
       if (res.success) {
@@ -1832,7 +1850,11 @@
 
     function promptDeleteLesson(id, title) {
       showModernConfirm("Xác nhận xóa bài", `Bạn có chắc chắn muốn xóa bài học "${title}" khỏi hệ thống?`, async () => {
-        trainingLessons = trainingLessons.filter(l => l.id !== id);
+        if (currentTrainingMode === 'exam') {
+          examGuideLessons = examGuideLessons.filter(l => l.id !== id);
+        } else {
+          trainingLessons = trainingLessons.filter(l => l.id !== id);
+        }
         renderTrainingLessons();
         const res = await safeFetchJson(SCRIPT_URL, {
           method: "POST",
@@ -2194,10 +2216,11 @@
       if (data.success) {
         appConfig = data.config || appConfig;
         if (data.trainingLessons) {
-          trainingLessons = data.trainingLessons;
+          trainingLessons = data.trainingLessons.filter(l => !String(l.id).startsWith("EXAM_"));
+          examGuideLessons = data.trainingLessons.filter(l => String(l.id).startsWith("EXAM_"));
           try {
             const quizMap = JSON.parse(localStorage.getItem("aba_lesson_quizzes") || "{}");
-            trainingLessons.forEach(l => {
+            data.trainingLessons.forEach(l => {
               if (Array.isArray(l.interactiveQuestions)) quizMap[l.id] = l.interactiveQuestions;
             });
             localStorage.setItem("aba_lesson_quizzes", JSON.stringify(quizMap));
